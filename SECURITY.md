@@ -19,6 +19,17 @@ Please report security issues privately through GitHub's **Report a vulnerabilit
 | A09 Security Logging & Alerting Failures | Every request logged with an ID (no personal data in logs) | Alerts on repeated failed logins and errors |
 | A10 Mishandling of Exceptional Conditions | Generic error messages with no internal details; request size limits | Timeouts and safe fallbacks for outside services |
 
+## Security testing
+
+Every push runs:
+
+- 23 API tests, including attack-style probes: path traversal, hidden files (`.env`, `.git`), hostile query strings, oversized and malformed requests, disallowed HTTP methods, CORS from unknown sites, and production-only settings
+- `bandit` static code scan for Python security issues
+- `pip-audit` and `npm audit` for vulnerable dependencies
+- `gitleaks` scan for committed secrets
+
+The API runs with `--no-server-header` so responses don't reveal the server software.
+
 ## SOC 2
 
 SOC 2 is an independent audit of how a company runs its systems over time, so code alone can't "pass" it. FareWay is built to follow SOC 2 practices so that an audit would be straightforward. See [docs/soc2-controls.md](docs/soc2-controls.md).

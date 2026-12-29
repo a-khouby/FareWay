@@ -8,10 +8,16 @@ import os
 
 from sqlalchemy import create_engine, text
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://fareway:fareway@localhost:5432/fareway",
-)
+from app.config import IS_PRODUCTION
+
+# Local development falls back to the throwaway database from docker-compose.yml.
+# In production there is no fallback: a missing DATABASE_URL stops the app from starting,
+# so it can never run with a default password.
+_DEV_DATABASE_URL = "postgresql+psycopg://fareway:fareway@localhost:5432/fareway"  # pragma: allowlist secret
+
+DATABASE_URL = os.getenv("DATABASE_URL") or ("" if IS_PRODUCTION else _DEV_DATABASE_URL)
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL must be set in production")
 
 # The engine manages connections to Postgres. pool_pre_ping checks a
 # connection is still alive before using it.
