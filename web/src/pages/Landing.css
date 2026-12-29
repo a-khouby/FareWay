@@ -137,8 +137,17 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px 18px;
-  min-height: 520px;
+  /* Fixed height so the chat never grows and pushes the headline around.
+     New messages scroll inside the chat instead. */
+  height: 560px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   font-size: 0.9rem;
+}
+
+.chat-body > * {
+  flex-shrink: 0;
 }
 
 .msg {

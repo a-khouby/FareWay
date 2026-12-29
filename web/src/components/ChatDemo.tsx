@@ -1,7 +1,7 @@
 // An example conversation with the FareWay trip bot.
 // It's scripted (no real AI call): messages appear one by one, like a real chat.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bot, Car, CheckCircle2, Hotel, Plane, RotateCcw } from 'lucide-react'
 
 type PlanItem = { icon: typeof Plane; label: string; detail: string; price: number }
@@ -23,6 +23,14 @@ const STEP_COUNT = 6
 
 export default function ChatDemo() {
   const [shown, setShown] = useState(0)
+  const bodyRef = useRef<HTMLDivElement>(null)
+
+  // Keep the newest message in view by scrolling inside the chat box only,
+  // so the rest of the page never moves.
+  useEffect(() => {
+    const body = bodyRef.current
+    if (body) body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' })
+  }, [shown])
 
   useEffect(() => {
     if (shown >= STEP_COUNT) return
@@ -45,7 +53,7 @@ export default function ChatDemo() {
         </button>
       </div>
 
-      <div className="chat-body">
+      <div className="chat-body" ref={bodyRef}>
         {shown >= 1 && (
           <div className="msg user">
             Meeting clients in Denver Tuesday and Phoenix Thursday. Back home to SF Friday.
