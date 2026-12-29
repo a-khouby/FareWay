@@ -35,7 +35,7 @@
   grid-template-columns: 1.05fr 1fr;
   gap: 56px;
   align-items: center;
-  padding: 56px 0 72px;
+  padding: 28px 0 64px;
 }
 
 .eyebrow {
@@ -133,28 +133,42 @@
 }
 
 .chat-body {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px 18px;
-  /* Fixed height so the chat never grows and pushes the headline around.
-     New messages scroll inside the chat instead. */
-  height: 560px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+  padding: 20px 18px 24px;
   font-size: 0.9rem;
 }
 
-.chat-body > * {
-  flex-shrink: 0;
+/* Each bubble sits in a slot; the slot handles left/right placement */
+.slot {
+  position: relative;
+  max-width: 88%;
+}
+
+.slot.user {
+  align-self: flex-end;
+}
+
+.slot.bot {
+  align-self: flex-start;
 }
 
 .msg {
-  max-width: 88%;
   padding: 10px 14px;
   border-radius: 18px;
-  animation: pop-in 0.3s ease-out;
+  /* Hidden but still taking up space, so the chat never changes size */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+}
+
+.msg.visible {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
 }
 
 .msg p {
@@ -162,14 +176,12 @@
 }
 
 .msg.user {
-  align-self: flex-end;
   background: var(--brand);
   color: #fff;
   border-bottom-right-radius: 6px;
 }
 
 .msg.bot {
-  align-self: flex-start;
   background: #f3f5ef;
   border-bottom-left-radius: 6px;
 }
@@ -185,12 +197,6 @@
 .msg.success svg {
   flex-shrink: 0;
   margin-top: 2px;
-}
-
-.msg-note {
-  margin-top: 10px !important;
-  font-size: 0.8rem;
-  color: var(--muted);
 }
 
 .plan {
@@ -247,29 +253,10 @@
   font-weight: 700;
 }
 
-.msg-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.chip {
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.chip-primary {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #fff;
-}
-
 .typing {
-  align-self: flex-start;
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   gap: 4px;
   padding: 12px 14px;
@@ -293,17 +280,6 @@
   animation-delay: 0.4s;
 }
 
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes blink {
   0%,
   80%,
@@ -316,7 +292,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .msg,
+  .msg {
+    transition: none;
+  }
   .typing span {
     animation: none;
   }

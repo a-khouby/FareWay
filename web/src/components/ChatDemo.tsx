@@ -1,40 +1,57 @@
 // An example conversation with the FareWay trip bot.
 // It's scripted (no real AI call): messages appear one by one, like a real chat.
+//
+// Every message is on the page from the start but invisible until its turn.
+// That way the chat box is already its final size, so nothing on the page
+// moves while the conversation plays, and there's nothing to scroll.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Bot, Car, CheckCircle2, Hotel, Plane, RotateCcw } from 'lucide-react'
 
 type PlanItem = { icon: typeof Plane; label: string; detail: string; price: number }
 
 const plan: PlanItem[] = [
-  { icon: Plane, label: 'Mon 9:40 AM · SFO → DEN', detail: 'Nonstop · 2h 30m', price: 189 },
-  { icon: Hotel, label: 'Denver · 2 nights', detail: '6 min walk to client office', price: 318 },
-  { icon: Plane, label: 'Wed 11:15 AM · DEN → PHX', detail: 'Nonstop · 1h 55m', price: 142 },
-  { icon: Hotel, label: 'Phoenix · 2 nights + car', detail: 'Cheaper hotel + compact rental', price: 401 },
-  { icon: Plane, label: 'Fri 4:05 PM · PHX → SFO', detail: 'Nonstop · 2h 05m', price: 176 },
+  { icon: Plane, label: 'Flights · SFO → DEN → PHX → SFO', detail: '3 nonstops, all after 9 AM', price: 507 },
+  { icon: Hotel, label: 'Denver hotel · 2 nights', detail: '6 min walk to client office', price: 318 },
+  { icon: Hotel, label: 'Phoenix hotel + car · 2 nights', detail: 'Cheaper than staying downtown', price: 401 },
   { icon: Car, label: 'Rides to and from SFO', detail: 'Estimated', price: 58 },
 ]
 
 const total = plan.reduce((sum, item) => sum + item.price, 0)
 const refundableExtra = 96
+const STEP_COUNT = 4
 
-// Each step of the script. The demo reveals one more step every ~1.4 seconds.
-const STEP_COUNT = 6
+type StepProps = { at: number; shown: number; className: string; children: ReactNode }
+
+// One chat bubble. Before its turn it's invisible but still takes up its space.
+// Right before a bot reply appears, "typing" dots show where it will be.
+function Step({ at, shown, className, children }: StepProps) {
+  const visible = shown >= at
+  const typing = !visible && shown === at - 1 && shown > 0 && className.includes('bot')
+  const side = className.includes('user') ? 'user' : 'bot'
+  return (
+    <div className={`slot ${side}`}>
+      <div className={`msg ${className}${visible ? ' visible' : ''}`} aria-hidden={!visible}>
+        {children}
+      </div>
+      {typing && (
+        <span className="typing" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+      )}
+    </div>
+  )
+}
 
 export default function ChatDemo() {
   const [shown, setShown] = useState(0)
-  const bodyRef = useRef<HTMLDivElement>(null)
 
-  // Keep the newest message in view by scrolling inside the chat box only,
-  // so the rest of the page never moves.
-  useEffect(() => {
-    const body = bodyRef.current
-    if (body) body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' })
-  }, [shown])
-
+  // Reveal one more message every 1.6 seconds until the conversation is done.
   useEffect(() => {
     if (shown >= STEP_COUNT) return
-    const timer = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 400 : 1400)
+    const timer = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 400 : 1600)
     return () => clearTimeout(timer)
   }, [shown])
 
@@ -53,71 +70,45 @@ export default function ChatDemo() {
         </button>
       </div>
 
-      <div className="chat-body" ref={bodyRef}>
-        {shown >= 1 && (
-          <div className="msg user">
-            Meeting clients in Denver Tuesday and Phoenix Thursday. Back home to SF Friday.
-          </div>
-        )}
+      <div className="chat-body">
+        <Step at={1} shown={shown} className="user">
+          Meeting clients in Denver Tuesday and Phoenix Thursday. Back home to SF Friday.
+        </Step>
 
-        {shown >= 2 && (
-          <div className="msg bot">
-            <p>Here's the trip I'd book. All flights are nonstop and leave after 9 AM.</p>
-            <div className="plan">
-              {plan.map(({ icon: Icon, label, detail, price }) => (
-                <div className="plan-row" key={label}>
-                  <span className="plan-icon">
-                    <Icon size={14} />
-                  </span>
-                  <div className="plan-text">
-                    <div className="plan-label">{label}</div>
-                    <div className="plan-detail">{detail}</div>
-                  </div>
-                  <span className="plan-price">${price}</span>
+        <Step at={2} shown={shown} className="bot">
+          <p>Here's the trip I'd book. I skipped a 6 AM flight that was $40 cheaper.</p>
+          <div className="plan">
+            {plan.map(({ icon: Icon, label, detail, price }) => (
+              <div className="plan-row" key={label}>
+                <span className="plan-icon">
+                  <Icon size={14} />
+                </span>
+                <div className="plan-text">
+                  <div className="plan-label">{label}</div>
+                  <div className="plan-detail">{detail}</div>
                 </div>
-              ))}
-              <div className="plan-total">
-                <span>Trip total</span>
-                <span>${total.toLocaleString()}</span>
+                <span className="plan-price">${price}</span>
               </div>
-            </div>
-            <p className="msg-note">
-              I skipped a 6:00 AM flight that was $40 cheaper, per your preferences.
-            </p>
-          </div>
-        )}
-
-        {shown >= 3 && <div className="msg user">Make the flights refundable.</div>}
-
-        {shown >= 4 && (
-          <div className="msg bot">
-            <p>
-              Done. Refundable fares add ${refundableExtra}. New total:{' '}
-              <strong>${(total + refundableExtra).toLocaleString()}</strong>. Book it?
-            </p>
-            <div className="msg-actions">
-              <span className="chip chip-primary">Book trip</span>
-              <span className="chip">Change something</span>
+            ))}
+            <div className="plan-total">
+              <span>Trip total</span>
+              <span>${total.toLocaleString()}</span>
             </div>
           </div>
-        )}
+        </Step>
 
-        {shown >= 5 && <div className="msg user">Book it.</div>}
+        <Step at={3} shown={shown} className="user">
+          Make the flights refundable and book it.
+        </Step>
 
-        {shown >= 6 && (
-          <div className="msg bot success">
-            <CheckCircle2 size={18} />
-            <p>Booked. All 6 items were added to your expense report, each with its receipt.</p>
-          </div>
-        )}
-
-        {shown < STEP_COUNT && shown > 0 && (
-          <div className="typing" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-        )}
+        <Step at={4} shown={shown} className="bot success">
+          <CheckCircle2 size={18} />
+          <p>
+            Booked with refundable fares (+${refundableExtra}), total{' '}
+            <strong>${(total + refundableExtra).toLocaleString()}</strong>. Everything's already in your expense
+            report, with receipts.
+          </p>
+        </Step>
       </div>
     </div>
   )
