@@ -1,11 +1,11 @@
 /* Global styles for the whole app. Colors live in variables so they're easy to change. */
 
 :root {
-  --brand: #1d4ed8;
-  --brand-dark: #1e3a8a;
-  --bg: #f4f6fb;
+  --brand: #6f9a42;
+  --brand-dark: #5c8236;
+  --bg: #fafbf6;
   --surface: #ffffff;
-  --border: #e5e8ef;
+  --border: #e3e8dc;
   --text: #111827;
   --muted: #6b7280;
   --ok: #16a34a;
@@ -42,8 +42,9 @@ body {
 .sidebar {
   width: 232px;
   flex-shrink: 0;
-  background: var(--brand-dark);
-  color: #fff;
+  background: #edf3e0;
+  border-right: 1px solid #dde7cb;
+  color: #33451f;
   display: flex;
   flex-direction: column;
   padding: 28px 16px;
@@ -57,7 +58,7 @@ body {
 }
 
 .logo span {
-  color: #93c5fd;
+  color: #7fa650;
 }
 
 .sidebar nav {
@@ -68,7 +69,7 @@ body {
 }
 
 .nav-item {
-  color: #c7d2fe;
+  color: #4e6233;
   text-decoration: none;
   padding: 9px 12px;
   border-radius: 8px;
@@ -76,13 +77,13 @@ body {
 }
 
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: #e1ebcd;
+  color: #2c3c1a;
 }
 
 .nav-item.active {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: #d4e4b5;
+  color: #2c3c1a;
 }
 
 .status {
@@ -90,7 +91,7 @@ body {
   align-items: center;
   gap: 8px;
   font-size: 0.8rem;
-  color: #c7d2fe;
+  color: #6b7d55;
   padding: 0 12px;
 }
 
@@ -101,7 +102,7 @@ body {
 }
 
 .dot-ok {
-  background: #4ade80;
+  background: #22a34a;
 }
 
 .dot-bad {
@@ -202,7 +203,7 @@ h1 {
 
 .action:hover {
   border-color: var(--brand);
-  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.1);
+  box-shadow: 0 4px 14px rgba(127, 166, 80, 0.18);
 }
 
 .action-icon {
