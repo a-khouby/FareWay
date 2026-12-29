@@ -4,30 +4,52 @@ Travel planning and expense reporting for people who travel for work.
 
 **Status:** in development (Phase 1: expense core)
 
-## What it does
+## Trip planning
 
-- Plans business trips: flights, hotels, rental cars, and rides to and from the airport
-- Compares the full cost of each trip option, not just the ticket price
+- Plans a full trip from one request: flights, hotel, rental car or rides, and travel between home and the airport
+- Compares the total cost of each trip option, not just the ticket price
+- Weighs hotel location against meeting and venue locations (for example, a hotel near the venue vs. a cheaper one plus a car and parking)
+- Prefers nonstop flights
+- Books reasonable departure times and avoids early-morning flights
+- Does not default to budget airlines just because they are cheaper
+- Lets travelers choose between cheapest, refundable, or same-day-change fares
 - Follows company travel policy and each traveler's preferences
 - Books only after the traveler confirms
-- Collects expenses from bookings, linked cards, receipt photos, rideshare receipts, and mileage
-- Builds expense reports with a receipt attached to every line
-- Routes reports to a manager and finance for approval
-- Shows monthly, quarterly, and yearly spending reports
-- Forecasts travel costs for upcoming quarters
 
-## User roles
+## Expense capture
 
-- Traveler
-- Travel booker
-- Manager
-- Finance admin
-- Owner
+- Bookings are added to expenses automatically
+- Travelers can link their own cards or use the company card
+- Receipt photos taken on a phone are read and added to the expense report
+- Bulk upload: drag and drop many receipt photos at once, and each becomes a draft expense to confirm
+- Flags duplicate or unreadable receipts
+- Reads Uber and Lyft receipt emails to fill in ride costs and travel dates
+- Tracks mileage
+- Meal delivery (DoorDash, Uber Eats) is simulated for now
+
+## Expense reports and approvals
+
+- Built-in expense reports, with no outside spreadsheet needed
+- Every line item links to its receipt
+- Rule-based checks run before a report is submitted
+- Reports go to a manager and finance, who approve them or send them back for changes
+
+## Roles and notifications
+
+- Roles: traveler, travel booker, manager, finance admin, owner
+- Managers and admins get email notifications about bookings and reports
+
+## Reports and forecasting
+
+- Monthly, quarterly, and yearly spending for each person, with charts
+- Year-end "Wrapped" spending summaries
+- Forecasts of travel costs for upcoming quarters, used to plan bookings ahead
 
 ## Design approach
 
-- Core logic (search, cost comparison, policy checks, approvals, reports) is regular code
-- AI is used only for reading trip requests and receipts and explaining recommendations
+- Core logic (search, cost comparison, ranking, policy checks, approvals, reports) is regular code
+- AI is used only for messy input: reading trip requests and receipts, and explaining recommendations
+- A small, low-cost model handles most AI tasks, and a larger model is used only for complex multi-city trips
 - A generated test company with known answers is used to measure accuracy
 - Automated checks block changes that lower accuracy
 
@@ -40,7 +62,7 @@ Travel planning and expense reporting for people who travel for work.
 | Backend | Python, FastAPI |
 | Database | Postgres |
 | AI | Claude (Anthropic API) |
-| Travel booking | Duffel (test mode) |
+| Travel booking | Duffel (test mode): flights, hotels, cars |
 | Card transactions | Plaid (sandbox) |
 | Testing and CI | pytest, Vitest, GitHub Actions |
 
@@ -49,12 +71,12 @@ Travel planning and expense reporting for people who travel for work.
 - [ ] Expense core: test company, expense checks, dashboard, scorecard
 - [ ] Roles, approvals, and email notifications
 - [ ] Trip planning: flights, hotels, cars
-- [ ] Spending capture: cards, receipts, rides, mileage
+- [ ] Expense capture: cards, receipt photos, bulk upload, rides, mileage
 - [ ] Expense report submission and review
-- [ ] Spending reports
+- [ ] Spending reports and Wrapped summaries
 - [ ] Forecasting
 - [ ] Mobile app
-- [ ] Disruption handling and meal allowances
+- [ ] Disruption handling and meals
 - [ ] Group travel and per diems
 
 ## Author
