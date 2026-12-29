@@ -79,6 +79,7 @@ cd api
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python -m app.seed          # load the demo company (Northwind Medical Supply)
 uvicorn app.main:app --reload --no-server-header
 
 # 3. Start the web app (in another terminal)
@@ -90,6 +91,10 @@ npm run dev
 Open http://localhost:5173 for the landing page, or http://localhost:5173/app for the app. The sidebar shows whether the API and database are connected. API docs are at http://localhost:8000/docs.
 
 Run the API tests with `cd api && pytest`.
+
+## Demo data
+
+`python -m app.seed` creates a fake company, Northwind Medical Supply: 21 employees across every role and a full year of travel (about 140 trips and 2,000 expenses). About 6% of expenses have a problem planted on purpose, such as duplicates, hotels over the nightly limit, missing receipts, expenses outside the trip, and personal purchases. The planted problems are saved as an answer key, which is used to score how well FareWay's expense checks catch them. The same seed always produces the same company, so scores are repeatable.
 
 ## Security
 
