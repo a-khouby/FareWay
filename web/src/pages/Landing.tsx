@@ -85,7 +85,9 @@ export default function Landing() {
         <div className="hero-text">
           <span className="eyebrow">Travel and expenses for people on the road</span>
           <h1>
-            Book the trip. <span className="accent">Expense it as you go.</span>
+            Book the trip.
+            <br />
+            <span className="accent">Expense as you go.</span>
           </h1>
           <p className="hero-sub">
             FareWay plans complete business trips from a single message, then turns every booking, receipt,

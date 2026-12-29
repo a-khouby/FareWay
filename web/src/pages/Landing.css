@@ -57,6 +57,7 @@
 
 .hero h1 .accent {
   color: var(--brand);
+  white-space: nowrap;
 }
 
 .hero-sub {

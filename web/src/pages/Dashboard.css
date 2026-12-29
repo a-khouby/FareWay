@@ -215,7 +215,7 @@
   width: 100%;
   min-height: 4px;
   border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(180deg, #8db35f, var(--brand));
+  background: linear-gradient(180deg, #a4c67c, var(--brand));
   transition: opacity 0.15s;
 }
 
