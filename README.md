@@ -95,7 +95,6 @@ node --version
 **2. Download the code**
 
 ```bash
-cd ~/Desktop
 git clone https://github.com/a-khouby/FareWay.git
 cd FareWay
 ```
@@ -120,7 +119,7 @@ cd ..
 
 ### Every time you run the app
 
-You need two Terminal windows, both starting in the `FareWay` folder (`cd ~/Desktop/FareWay`).
+You need two Terminal windows, both starting in the `FareWay` folder you cloned.
 
 **Terminal 1: database and API**
 
