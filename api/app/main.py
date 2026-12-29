@@ -1,23 +1,57 @@
 """FareWay API.
 
 Run it with:  uvicorn app.main:app --reload
-Then open http://localhost:8000/docs to see and try every endpoint.
+Then open http://localhost:8000/docs to see and try every endpoint (development only).
 """
 
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from app.config import ALLOWED_HOSTS, ALLOWED_ORIGINS, IS_PRODUCTION
 from app.db import database_is_up
+from app.security import BodySizeLimitMiddleware, RequestLogMiddleware, SecurityHeadersMiddleware
 
-app = FastAPI(title="FareWay API")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logger = logging.getLogger("fareway")
 
-# Lets the React dev server (port 5173) call this API from the browser.
+app = FastAPI(
+    title="FareWay API",
+    # Don't publish the API's map in production (A02 Security Misconfiguration).
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None,
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
+)
+
+# Middleware runs from the bottom of this list to the top for each request.
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,  # only our own web app, never "*"
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
+    allow_credentials=True,
 )
+app.add_middleware(BodySizeLimitMiddleware)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+app.add_middleware(RequestLogMiddleware)
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    """Any unexpected error: log the details privately, show the user a generic message.
+
+    Stack traces and internals never reach the browser (A10 Mishandling of Exceptional Conditions).
+    """
+    request_id = getattr(request.state, "request_id", "unknown")
+    logger.exception("unhandled error id=%s path=%s", request_id, request.url.path)
+    return JSONResponse(
+        {"detail": "Something went wrong.", "request_id": request_id},
+        status_code=500,
+    )
 
 
 @app.get("/api/health")

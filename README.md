@@ -87,9 +87,15 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The page footer shows whether the API and database are connected. API docs are at http://localhost:8000/docs.
+Open http://localhost:5173 for the landing page, or http://localhost:5173/app for the app. The sidebar shows whether the API and database are connected. API docs are at http://localhost:8000/docs.
 
 Run the API tests with `cd api && pytest`.
+
+## Security
+
+- Built against the OWASP Top 10:2025, with automated security tests
+- Follows SOC 2 practices (see the [control checklist](docs/soc2-controls.md))
+- See [SECURITY.md](SECURITY.md) for details and how to report a vulnerability
 
 ## Roadmap
 
