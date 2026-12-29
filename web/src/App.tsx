@@ -1,15 +1,35 @@
 // The top-level component. Everything you see on the page starts here.
-// For now it's a placeholder home page; real screens get added in later steps.
+// It lays out the app shell (sidebar + main area) and a placeholder home screen.
+// Real data replaces the placeholder numbers in later steps.
 
 import { useEffect, useState } from 'react'
 
 type Health = { api: string; database: string }
 
-const sections = [
-  { title: 'Trips', text: 'Plan and book work trips.' },
-  { title: 'Expenses', text: 'Receipts, cards, and rides in one place.' },
-  { title: 'Reports', text: 'Submit reports and track approvals.' },
+const navItems = ['Home', 'Trips', 'Expenses', 'Reports', 'Approvals', 'Settings']
+
+const stats = [
+  { label: 'Spent this month', value: '$0', note: 'No expenses yet' },
+  { label: 'Upcoming trips', value: '0', note: 'Nothing booked' },
+  { label: 'Reports pending', value: '0', note: 'All caught up' },
 ]
+
+const actions = [
+  { icon: '✈', title: 'Plan a trip', text: 'Flights, hotel, and ground transport in one plan.' },
+  { icon: '🧾', title: 'Upload receipts', text: 'Drop in photos and they become draft expenses.' },
+  { icon: '📄', title: 'Start a report', text: 'Bundle expenses and send them for approval.' },
+]
+
+function StatusDot({ health }: { health: Health | 'error' | null }) {
+  if (health === null) return <span className="status">Checking connection…</span>
+  const ok = health !== 'error' && health.api === 'ok' && health.database === 'ok'
+  return (
+    <span className="status">
+      <span className={ok ? 'dot dot-ok' : 'dot dot-bad'} />
+      {ok ? 'All systems connected' : 'Connection problem'}
+    </span>
+  )
+}
 
 function App() {
   // null = still checking, 'error' = API unreachable
@@ -23,28 +43,53 @@ function App() {
       .catch(() => setHealth('error'))
   }, [])
 
-  let status = 'Checking connection...'
-  if (health === 'error') status = 'API: not reachable'
-  else if (health) status = `API: ${health.api} · Database: ${health.database}`
-
   return (
-    <main className="page">
-      <header>
-        <h1>FareWay</h1>
-        <p className="tagline">Travel planning and expense reporting for people who travel for work.</p>
-      </header>
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="logo">
+          Fare<span>Way</span>
+        </div>
+        <nav>
+          {navItems.map((item) => (
+            <a key={item} href="#" className={item === 'Home' ? 'nav-item active' : 'nav-item'}>
+              {item}
+            </a>
+          ))}
+        </nav>
+        <StatusDot health={health} />
+      </aside>
 
-      <section className="cards">
-        {sections.map((s) => (
-          <div className="card" key={s.title}>
-            <h2>{s.title}</h2>
-            <p>{s.text}</p>
+      <main className="main">
+        <header className="topbar">
+          <div>
+            <h1>Welcome back</h1>
+            <p className="muted">Here's your travel and spending at a glance.</p>
           </div>
-        ))}
-      </section>
+          <button className="btn-primary">+ New trip</button>
+        </header>
 
-      <footer>{status}</footer>
-    </main>
+        <section className="stats">
+          {stats.map((s) => (
+            <div className="stat" key={s.label}>
+              <div className="stat-label">{s.label}</div>
+              <div className="stat-value">{s.value}</div>
+              <div className="muted small">{s.note}</div>
+            </div>
+          ))}
+        </section>
+
+        <h2 className="section-title">Get started</h2>
+        <section className="actions">
+          {actions.map((a) => (
+            <button className="action" key={a.title}>
+              <span className="action-icon">{a.icon}</span>
+              <span className="action-title">{a.title}</span>
+              <span className="muted small">{a.text}</span>
+            </button>
+          ))}
+        </section>
+      </main>
+    </div>
   )
 }
 
