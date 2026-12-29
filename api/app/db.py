@@ -7,6 +7,7 @@ so the same code works on your laptop and when deployed.
 import os
 
 from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
 
 from app.config import IS_PRODUCTION
 
@@ -32,3 +33,15 @@ def database_is_up() -> bool:
         return True
     except Exception:
         return False
+
+
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+
+
+def get_db():
+    """Gives each request its own database session, and always closes it afterwards."""
+    session = SessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()

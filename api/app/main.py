@@ -13,6 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.config import ALLOWED_HOSTS, ALLOWED_ORIGINS, IS_PRODUCTION
 from app.db import database_is_up
+from app.routes import expenses
 from app.security import BodySizeLimitMiddleware, RequestLogMiddleware, SecurityHeadersMiddleware
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -52,6 +53,9 @@ async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
         {"detail": "Something went wrong.", "request_id": request_id},
         status_code=500,
     )
+
+
+app.include_router(expenses.router)
 
 
 @app.get("/api/health")
