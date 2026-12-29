@@ -68,29 +68,110 @@ Travel planning and expense reporting for people who travel for work.
 
 ## Running locally
 
-Requires Node.js, Python 3.12+, and Docker.
+These steps are written for a Mac. You only do the one-time setup once.
+
+### One-time setup
+
+**1. Install the tools**
+
+| Tool | What it's for | How to get it |
+| --- | --- | --- |
+| Git | Downloading the code | Run `git --version` in Terminal. If it's missing, macOS offers to install it. |
+| Docker Desktop | Runs the Postgres database in a container, so you don't install Postgres yourself | Download from [docker.com](https://www.docker.com/products/docker-desktop/). Pick **Apple silicon** for M-series Macs, **Intel** otherwise. Drag it into Applications. |
+| Python 3.12 or newer | Runs the API | Download from [python.org](https://www.python.org/downloads/), or `brew install python` |
+| Node.js 22 (LTS) | Runs the web app | Download the LTS version from [nodejs.org](https://nodejs.org/), or `brew install node` |
+
+Open Docker Desktop once from Applications, accept the terms, and skip signing in. It's ready when the whale icon in the menu bar stops moving. Leave it running in the background.
+
+Check that everything is installed (open a new Terminal window first):
 
 ```bash
-# 1. Start the database
-docker compose up -d
+git --version
+docker --version
+python3 --version
+node --version
+```
 
-# 2. Start the API (in one terminal)
+**2. Download the code**
+
+```bash
+cd ~/Desktop
+git clone https://github.com/a-khouby/FareWay.git
+cd FareWay
+```
+
+**3. Set up the API's Python packages**
+
+```bash
 cd api
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv            # a private folder for this project's packages
+source .venv/bin/activate        # turn it on (your prompt now starts with (.venv))
 pip install -r requirements.txt
-python -m app.seed          # load the demo company (Northwind Medical Supply)
-uvicorn app.main:app --reload --no-server-header
+cd ..
+```
 
-# 3. Start the web app (in another terminal)
+**4. Set up the web app's packages**
+
+```bash
 cd web
 npm install
+cd ..
+```
+
+### Every time you run the app
+
+You need two Terminal windows, both starting in the `FareWay` folder (`cd ~/Desktop/FareWay`).
+
+**Terminal 1: database and API**
+
+```bash
+docker compose up -d             # start the database (Docker Desktop must be open)
+cd api
+source .venv/bin/activate
+python -m app.seed               # load the demo company (only needed once, or to reset the data)
+uvicorn app.main:app --reload --no-server-header
+```
+
+Leave this window running.
+
+**Terminal 2: web app**
+
+```bash
+cd web
 npm run dev
 ```
 
-Open http://localhost:5173 for the landing page, or http://localhost:5173/app for the app. The sidebar shows whether the API and database are connected. API docs are at http://localhost:8000/docs.
+Leave this one running too, then open:
 
-Run the API tests with `cd api && pytest`.
+- http://localhost:5173 for the landing page
+- http://localhost:5173/app for the app (the sidebar shows **Connected** when the API and database are working)
+- http://localhost:8000/docs to see and try every API endpoint
+
+### Stopping and updating
+
+- Stop the API or web app: press `Ctrl + C` in its Terminal window
+- Stop the database: `docker compose down` (your data is kept for next time)
+- Get the latest code: `git pull` in the `FareWay` folder, then rerun `pip install -r requirements.txt` (in `api`, with `.venv` on) and `npm install` (in `web`) in case packages changed
+
+### Running the tests
+
+```bash
+cd api
+source .venv/bin/activate
+python -m pytest
+```
+
+### Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `zsh: command not found: docker` | Make sure Docker Desktop is open and fully started, then quit Terminal (`Cmd + Q`) and open a new one. If it still fails, run `export PATH="$PATH:/Applications/Docker.app/Contents/Resources/bin"` and try again. |
+| `Cannot connect to the Docker daemon` | Docker Desktop isn't running. Open it and wait for the whale icon to stop moving. |
+| `ModuleNotFoundError` or `uvicorn: command not found` | The Python sandbox isn't on. Run `source .venv/bin/activate` inside the `api` folder. |
+| `connection refused` on port 5432 | The database isn't running. Run `docker compose up -d` in the `FareWay` folder. |
+| Sidebar says **Connection problem** | The API isn't running. Start it in Terminal 1. |
+| Dashboard says it couldn't load data | Run `python -m app.seed` in the `api` folder. |
+| `Port 5432 is already in use` | Another Postgres is running on your Mac. Stop it, or change `"5432:5432"` to `"5433:5432"` in `docker-compose.yml` and set `DATABASE_URL` to use port 5433. |
 
 ## Demo data
 
