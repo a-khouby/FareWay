@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import Logo from '../components/Logo'
+import ExpenseReview from '../components/ExpenseReview'
 import { api, CATEGORY_LABELS, money, type ExpenseRow, type Summary } from '../api'
 import './Dashboard.css'
 
@@ -183,7 +184,11 @@ export default function Dashboard() {
             <button
               key={label}
               className={label === active ? 'nav-item active' : 'nav-item'}
-              onClick={() => setActive(label)}
+              onClick={() => {
+                setActive(label)
+                if (label === 'Expenses') document.getElementById('review')?.focus()
+                if (label === 'Home') window.scrollTo(0, 0)
+              }}
             >
               <Icon size={18} />
               {label}
@@ -236,6 +241,8 @@ export default function Dashboard() {
                 </div>
               ))}
             </section>
+
+            <ExpenseReview />
 
             <section className="split">
               <MonthChart summary={summary} />

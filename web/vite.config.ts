@@ -5,9 +5,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // During development, send any /api request to the Python API on port 8000.
+    // Override the API port when another service uses 8000.
     proxy: {
-      '/api': 'http://localhost:8000',
+      '/api': 'http://127.0.0.1:' + (process.env.FAREWAY_API_PORT || '8000'),
     },
   },
 })

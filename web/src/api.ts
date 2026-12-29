@@ -28,7 +28,22 @@ async function getJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
+export type FlaggedExpense = Pick<ExpenseRow, 'id' | 'merchant' | 'amount_cents' | 'date' | 'category'> & {
+  findings: {
+    issue_type: string
+    message: string
+    possible_meal_total_cents: number | null
+    actual_cents: number | null
+    limit_cents: number | null
+  }[]
+}
+
+export type Metrics = { precision: number | null; recall: number | null; f1: number | null }
+
 export const api = {
+  flagged: (limit: number, offset: number) =>
+    getJson<FlaggedExpense[]>(`/api/expenses/flagged?limit=${limit}&offset=${offset}`),
+  scorecard: () => getJson<{ overall: Metrics }>('/api/scorecard'),
   summary: (year = 2026) => getJson<Summary>(`/api/summary?year=${year}`),
   expenses: (limit = 12) => getJson<ExpenseRow[]>(`/api/expenses?limit=${limit}`),
 }
