@@ -66,6 +66,31 @@ Travel planning and expense reporting for people who travel for work.
 | Card transactions | Plaid (sandbox) |
 | Testing and CI | pytest, Vitest, GitHub Actions |
 
+## Running locally
+
+Requires Node.js, Python 3.12+, and Docker.
+
+```bash
+# 1. Start the database
+docker compose up -d
+
+# 2. Start the API (in one terminal)
+cd api
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+
+# 3. Start the web app (in another terminal)
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The page footer shows whether the API and database are connected. API docs are at http://localhost:8000/docs.
+
+Run the API tests with `cd api && pytest`.
+
 ## Roadmap
 
 - [ ] Expense core: test company, expense checks, dashboard, scorecard

@@ -1,0 +1,16 @@
+# Starts a local Postgres database for development.
+# Run:  docker compose up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fareway
+      POSTGRES_PASSWORD: fareway
+      POSTGRES_DB: fareway
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
