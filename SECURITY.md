@@ -11,7 +11,7 @@ Please report security issues privately through GitHub's **Report a vulnerabilit
 | A01 Broken Access Control | CORS limited to FareWay's own web app; trusted-host check | Role-based permissions checked on every endpoint, deny by default; users can only see their own company's data |
 | A02 Security Misconfiguration | Security headers on every response; API docs off in production; settings from environment variables | Production CSP and HSTS at the web host |
 | A03 Software Supply Chain Failures | Pinned versions and lockfiles; Dependabot; `pip-audit` and `npm audit` in CI | Signed releases |
-| A04 Cryptographic Failures | HTTPS enforced in production (HSTS); no secrets in code | Encrypted database and backups at the host; card data never stored (Plaid tokens only) |
+| A04 Cryptographic Failures | HTTPS enforced in production (HSTS); no secrets in code; Known Traveler and frequent flyer numbers encrypted in the database (Fernet, key from `FIELD_ENCRYPTION_KEY`) and only shown masked; production refuses to run without a real key | Encrypted database and backups at the host; card data never stored (Plaid tokens only) |
 | A05 Injection | Database access through SQLAlchemy with bound parameters; React escapes all output by default | Input validation on every endpoint with Pydantic models |
 | A06 Insecure Design | AI only suggests and never changes data; a person makes every decision; only judgment calls are sent to AI, with no names, emails, or card details; expense text is treated as untrusted and AI answers must match a fixed schema | Threat model per feature |
 | A07 Authentication Failures | — | Managed sign-in with MFA, secure session cookies, login rate limits |

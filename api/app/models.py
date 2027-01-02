@@ -97,6 +97,24 @@ class TravelerPreference(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class TravelerProgram(Base):
+    """A traveler's programs: TSA PreCheck (Known Traveler Number), CLEAR, frequent flyer.
+
+    Numbers are stored encrypted (see app/crypto.py). Only the last 4 characters are
+    kept in plain text, so the app can show which number is saved without revealing it.
+    """
+
+    __tablename__ = "traveler_programs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))  # known_traveler, clear, frequent_flyer
+    program: Mapped[str] = mapped_column(String(40), default="")  # airline program for frequent_flyer
+    number_encrypted: Mapped[str | None] = mapped_column(String(500))
+    number_last4: Mapped[str | None] = mapped_column(String(4))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class PlantedIssue(Base):
     """The answer key: problems the generator planted on purpose.
 

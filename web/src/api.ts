@@ -47,6 +47,13 @@ export type Preferences = {
   cabin_position: 'front' | 'any'
 }
 
+export type TravelPrograms = {
+  known_traveler: { last4: string } | null
+  has_clear: boolean
+  frequent_flyer: { id: number; program: string; program_name: string; last4: string }[]
+  programs: Record<string, string>
+}
+
 export type AIStatus = { enabled: boolean; model: string | null }
 
 export type AIReview = {
@@ -68,7 +75,10 @@ async function postJson<T>(path: string, method = 'POST', body?: unknown): Promi
   if (!res.ok) {
     let detail = `Request failed (${res.status})`
     try {
-      detail = (await res.json()).detail ?? detail
+      const data = await res.json()
+      detail = Array.isArray(data.detail)
+        ? String(data.detail[0]?.msg ?? detail).replace(/^Value error, /, '')
+        : (data.detail ?? detail)
     } catch {
       /* keep the default message */
     }
@@ -81,6 +91,15 @@ export const api = {
   preferences: () => getJson<Preferences & { traveler: string }>('/api/preferences'),
   savePreferences: (prefs: Preferences) =>
     postJson<Preferences & { traveler: string }>('/api/preferences', 'PUT', prefs),
+  travelPrograms: () => getJson<TravelPrograms>('/api/travel-programs'),
+  saveKnownTraveler: (number: string) =>
+    postJson<TravelPrograms>('/api/travel-programs/known-traveler', 'PUT', { number }),
+  removeKnownTraveler: () => postJson<TravelPrograms>('/api/travel-programs/known-traveler', 'DELETE'),
+  setClear: (enabled: boolean) => postJson<TravelPrograms>('/api/travel-programs/clear', 'PUT', { enabled }),
+  addFrequentFlyer: (program: string, number: string) =>
+    postJson<TravelPrograms>('/api/travel-programs/frequent-flyer', 'POST', { program, number }),
+  removeFrequentFlyer: (id: number) =>
+    postJson<TravelPrograms>(`/api/travel-programs/frequent-flyer/${id}`, 'DELETE'),
   aiStatus: () => getJson<AIStatus>('/api/ai/status'),
   aiReview: (expenseId: number) => postJson<AIReview>(`/api/expenses/${expenseId}/ai-review`),
   flagged: (limit: number, offset: number) =>

@@ -18,6 +18,7 @@ Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are peo
 - Prefers nonstop flights
 - Books reasonable departure times and avoids early-morning flights
 - Does not default to budget airlines just because they are cheaper
+- Saves TSA PreCheck (Known Traveler Number), CLEAR membership, and frequent flyer numbers in Settings, to be added to bookings later. Numbers are encrypted and only the last 4 characters are ever shown
 - Books seats to match each traveler's saved preferences in Settings: window, aisle, or no preference; exit rows; sitting toward the front; and avoiding flights where only middle seats are left
 - Lets travelers choose between cheapest, refundable, or same-day-change fares
 - Follows company travel policy and each traveler's preferences
