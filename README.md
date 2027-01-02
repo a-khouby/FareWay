@@ -31,7 +31,7 @@ Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are peo
 - Bookings are added to expenses automatically
 - Travelers can link their own cards or use the company card
 - Receipt photos taken on a phone are read and added to the expense report
-- Bulk upload: drag and drop many receipt photos at once, and each becomes a draft expense to confirm
+- Bulk upload: drag and drop up to 25 receipt photos at once, or a CSV or Excel spreadsheet. Each photo or row becomes a draft expense to check and confirm. Claude reads the merchant, date, total, and category from photos when an API key is set
 - Flags duplicate or unreadable receipts
 - Reads Uber and Lyft receipt emails to fill in ride costs and travel dates
 - Tracks mileage
@@ -181,6 +181,7 @@ python -m pytest
 | `zsh: command not found: docker` | Make sure Docker Desktop is open and fully started, then quit Terminal (`Cmd + Q`) and open a new one. If it still fails, run `export PATH="$PATH:/Applications/Docker.app/Contents/Resources/bin"` and try again. |
 | `Cannot connect to the Docker daemon` | Docker Desktop isn't running. Open it and wait for the whale icon to stop moving. |
 | `ModuleNotFoundError` or `uvicorn: command not found` | The Python sandbox isn't on, or new packages were added since you last installed. Inside the `api` folder, run `source .venv/bin/activate`, then `pip install -r requirements.txt`. |
+| `duplicate key value violates unique constraint "expenses_pkey"` when adding an expense | Your demo data was loaded before a fix. Run `python -m app.seed` in the `api` folder once to reload it. |
 | `zsh: number expected` or `command not found: #` | You pasted a comment line. Paste only the commands, one at a time. |
 | `connection refused` on port 5432 | The database isn't running. Run `docker compose up -d` in the `FareWay` folder. |
 | Sidebar says **Connection problem** | The API isn't running. Start it in Terminal 1. |

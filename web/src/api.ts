@@ -54,6 +54,48 @@ export type TravelPrograms = {
   programs: Record<string, string>
 }
 
+export type Draft = {
+  id: number
+  source: 'photo' | 'spreadsheet'
+  original_name: string
+  has_photo: boolean
+  flags: string[]
+  flag_note: string
+  merchant: string
+  date: string | null
+  amount_cents: number | null
+  category: string
+  city: string
+  memo: string
+}
+
+export type UploadResult = { drafts: Draft[]; skipped: string[]; ai_reading: boolean }
+
+export type ConfirmDraft = {
+  merchant: string
+  date: string
+  amount_cents: number
+  category: string
+  city: string
+  memo: string
+}
+
+// Upload files with a readable error message if the API says no.
+async function sendFiles<T>(path: string, form: FormData): Promise<T> {
+  const res = await fetch(path, { method: 'POST', body: form })
+  if (!res.ok) {
+    let detail = `Upload failed (${res.status})`
+    try {
+      const data = await res.json()
+      detail = typeof data.detail === 'string' ? data.detail : detail
+    } catch {
+      /* keep the default message */
+    }
+    throw new Error(detail)
+  }
+  return res.json() as Promise<T>
+}
+
 export type AIStatus = { enabled: boolean; model: string | null }
 
 export type AIReview = {
@@ -100,6 +142,20 @@ export const api = {
     postJson<TravelPrograms>('/api/travel-programs/frequent-flyer', 'POST', { program, number }),
   removeFrequentFlyer: (id: number) =>
     postJson<TravelPrograms>(`/api/travel-programs/frequent-flyer/${id}`, 'DELETE'),
+  drafts: () => getJson<Draft[]>('/api/drafts'),
+  uploadPhotos: (photos: File[]) => {
+    const form = new FormData()
+    photos.forEach((p) => form.append('photos', p))
+    return sendFiles<UploadResult>('/api/drafts/photos', form)
+  },
+  uploadSpreadsheet: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return sendFiles<UploadResult>('/api/drafts/spreadsheet', form)
+  },
+  confirmDraft: (id: number, body: ConfirmDraft) =>
+    postJson<{ expense_id: number; trip_id: number | null }>(`/api/drafts/${id}/confirm`, 'POST', body),
+  discardDraft: (id: number) => postJson<{ discarded: number }>(`/api/drafts/${id}`, 'DELETE'),
   aiStatus: () => getJson<AIStatus>('/api/ai/status'),
   aiReview: (expenseId: number) => postJson<AIReview>(`/api/expenses/${expenseId}/ai-review`),
   flagged: (limit: number, offset: number) =>

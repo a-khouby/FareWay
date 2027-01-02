@@ -11,7 +11,10 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from app.config import IS_PRODUCTION, MAX_BODY_BYTES
+from app.config import IS_PRODUCTION, MAX_BODY_BYTES, MAX_UPLOAD_BYTES
+
+# Upload endpoints get a bigger limit; every other request keeps the small one.
+UPLOAD_PATHS = ("/api/drafts/photos", "/api/drafts/spreadsheet")
 
 logger = logging.getLogger("fareway")
 
@@ -44,7 +47,8 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
         if length is not None:
             if not length.isdigit():
                 return JSONResponse({"detail": "Invalid Content-Length"}, status_code=400)
-            if int(length) > MAX_BODY_BYTES:
+            limit = MAX_UPLOAD_BYTES if request.url.path in UPLOAD_PATHS else MAX_BODY_BYTES
+            if int(length) > limit:
                 return JSONResponse({"detail": "Request too large"}, status_code=413)
         return await call_next(request)
 

@@ -32,3 +32,12 @@ ALLOWED_HOSTS = _list("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
 
 # Largest request body we accept, in bytes (1 MB). Receipt uploads get their own limit later.
 MAX_BODY_BYTES = int(os.getenv("MAX_BODY_BYTES", str(1_000_000)))
+
+# Where uploaded receipt photos are stored. Kept outside the web app, never served directly.
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(Path(__file__).resolve().parents[1] / "uploads")))
+
+# Limits for receipt and spreadsheet uploads.
+MAX_UPLOAD_FILES = 25
+MAX_FILE_BYTES = 10_000_000  # 10 MB per photo
+MAX_UPLOAD_BYTES = 60_000_000  # 60 MB per upload batch
+MAX_SHEET_ROWS = 1000

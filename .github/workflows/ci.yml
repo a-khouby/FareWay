@@ -24,7 +24,10 @@ jobs:
       - name: Tests
         run: python -m pytest -q
       - name: Check dependencies for known vulnerabilities
-        run: pip-audit -r requirements.txt
+        # CVE-2026-137940 (Pillow ImageMath divide crash) has no fixed release yet. FareWay
+        # never calls ImageMath and only opens JPEG, PNG, and WebP, so it can't be triggered.
+        # Remove this ignore once Pillow ships a fix.
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
       - name: Scan code for security issues
         run: bandit -q -r app
 

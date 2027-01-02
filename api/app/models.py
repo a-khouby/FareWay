@@ -3,6 +3,7 @@
 Money is stored as whole cents (integers) so there are never rounding errors.
 """
 
+import datetime as _dt
 from datetime import date, datetime
 
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String
@@ -113,6 +114,33 @@ class TravelerProgram(Base):
     number_encrypted: Mapped[str | None] = mapped_column(String(500))
     number_last4: Mapped[str | None] = mapped_column(String(4))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ExpenseDraft(Base):
+    """An expense that came in from a receipt photo or a spreadsheet row, waiting for the
+    traveler to check it. Confirming it creates a real Expense."""
+
+    __tablename__ = "expense_drafts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"), index=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"), index=True)
+    source: Mapped[str] = mapped_column(String(20))  # photo, spreadsheet
+    original_name: Mapped[str] = mapped_column(String(200), default="")
+    file_name: Mapped[str | None] = mapped_column(String(100))  # random name on disk, photos only
+    content_type: Mapped[str | None] = mapped_column(String(50))
+    file_sha256: Mapped[str | None] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="needs_review")  # needs_review, confirmed
+    flags: Mapped[str] = mapped_column(String(500), default="")  # comma-separated: duplicate, blurry, unreadable, ...
+    flag_note: Mapped[str] = mapped_column(String(300), default="")
+    merchant: Mapped[str] = mapped_column(String(120), default="")
+    date: Mapped[_dt.date | None] = mapped_column(Date)
+    amount_cents: Mapped[int | None] = mapped_column(Integer)
+    category: Mapped[str] = mapped_column(String(40), default="")
+    city: Mapped[str] = mapped_column(String(60), default="")
+    memo: Mapped[str] = mapped_column(String(300), default="")
+    expense_id: Mapped[int | None] = mapped_column(ForeignKey("expenses.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class PlantedIssue(Base):

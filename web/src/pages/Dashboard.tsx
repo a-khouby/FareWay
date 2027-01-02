@@ -21,6 +21,7 @@ import {
 import Logo from '../components/Logo'
 import ExpenseReview from '../components/ExpenseReview'
 import SettingsPage from '../components/SettingsPage'
+import UploadPanel from '../components/UploadPanel'
 import { api, CATEGORY_LABELS, money, type ExpenseRow, type Summary } from '../api'
 import './Dashboard.css'
 
@@ -151,6 +152,8 @@ export default function Dashboard() {
   const [rows, setRows] = useState<ExpenseRow[]>([])
   const [loadError, setLoadError] = useState(false)
   const [active, setActive] = useState('Home')
+  const [uploading, setUploading] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   // Runs once when the page loads.
   useEffect(() => {
@@ -158,13 +161,17 @@ export default function Dashboard() {
       .then((res) => res.json())
       .then((data: Health) => setHealth(data))
       .catch(() => setHealth('error'))
+  }, [])
+
+  // Load the numbers, and again whenever new expenses are added from an upload.
+  useEffect(() => {
     Promise.all([api.summary(), api.expenses()])
       .then(([s, e]) => {
         setSummary(s)
         setRows(e)
       })
       .catch(() => setLoadError(true))
-  }, [])
+  }, [reloadKey])
 
   const stats: { label: string; value: string; note: string; icon: LucideIcon }[] = summary
     ? [
@@ -212,7 +219,7 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="topbar-buttons">
-            <button className="btn btn-secondary">
+            <button className="btn btn-secondary" onClick={() => setUploading(true)}>
               <Upload size={16} /> Upload receipts
             </button>
             <button className="btn btn-primary">
@@ -247,7 +254,7 @@ export default function Dashboard() {
               ))}
             </section>
 
-            <ExpenseReview />
+            <ExpenseReview key={reloadKey} />
 
             <section className="split">
               <MonthChart summary={summary} />
@@ -260,6 +267,7 @@ export default function Dashboard() {
         </>
         )}
       </main>
+      {uploading && <UploadPanel onClose={() => setUploading(false)} onAdded={() => setReloadKey((k) => k + 1)} />}
     </div>
   )
 }

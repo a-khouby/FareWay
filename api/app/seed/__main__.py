@@ -14,6 +14,7 @@ from app.config import IS_PRODUCTION
 from app.db import engine
 from app.models import Base
 from app.seed.generator import generate_company
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 
@@ -43,6 +44,18 @@ def main() -> None:
         session.flush()
         session.add_all(data.issues)
         session.commit()
+
+        # The demo rows were inserted with fixed IDs, so tell Postgres where to continue
+        # numbering. Without this, the next new expense would reuse an ID and fail.
+        if engine.dialect.name == "postgresql":
+            for table in Base.metadata.sorted_tables:
+                if "id" in table.c:
+                    top = session.scalar(select(func.max(table.c.id))) or 0
+                    session.execute(
+                        text("SELECT setval(pg_get_serial_sequence(:t, 'id'), :v, false)"),
+                        {"t": table.name, "v": top + 1},
+                    )
+            session.commit()
 
     total = sum(e.amount_cents for e in data.expenses) / 100
     print(f"Loaded {data.company.name}:")
