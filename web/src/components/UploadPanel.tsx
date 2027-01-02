@@ -1,7 +1,7 @@
 // Bulk upload: drop in receipt photos or a spreadsheet, then check each draft and confirm it.
 
 import { useEffect, useRef, useState, type DragEvent } from 'react'
-import { Check, CheckCheck, FileSpreadsheet, Image as ImageIcon, Trash2, Upload, X } from 'lucide-react'
+import { Check, CheckCheck, Download, FileSpreadsheet, Image as ImageIcon, Trash2, Upload, X, ZoomIn } from 'lucide-react'
 import { api, CATEGORY_LABELS, type ConfirmDraft, type Draft } from '../api'
 
 const FLAG_LABELS: Record<string, string> = {
@@ -41,8 +41,9 @@ function DraftCard(props: {
   setForm: (f: Form) => void
   busyAll: boolean
   onDone: (id: number) => void
+  onPreview: (d: Draft) => void
 }) {
-  const { draft, form, setForm, busyAll, onDone } = props
+  const { draft, form, setForm, busyAll, onDone, onPreview } = props
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const ready = toConfirm(form)
@@ -62,13 +63,19 @@ function DraftCard(props: {
 
   return (
     <li className="draft" data-draft-id={draft.id}>
-      <div className="draft-thumb">
-        {draft.has_photo ? (
-          <img src={`/api/drafts/${draft.id}/photo`} alt={`Receipt ${draft.original_name}`} loading="lazy" />
-        ) : (
+      {draft.has_photo ? (
+        <button className="draft-thumb" onClick={() => onPreview(draft)} aria-label={`Preview ${draft.original_name}`}>
+          <img src={`/api/drafts/${draft.id}/photo`} alt="" loading="lazy" />
+          <span className="thumb-zoom">
+            <ZoomIn size={14} />
+          </span>
+          {draft.file_type === 'application/pdf' && <span className="thumb-badge">PDF</span>}
+        </button>
+      ) : (
+        <div className="draft-thumb">
           <FileSpreadsheet size={22} />
-        )}
-      </div>
+        </div>
+      )}
       <div className="draft-body">
         <div className="draft-head">
           <span className="draft-name">{draft.original_name}</span>
@@ -118,6 +125,9 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
   const [forms, setForms] = useState<Record<number, Form>>({})
   const [addingAll, setAddingAll] = useState(false)
   const [allResult, setAllResult] = useState<string | null>(null)
+  const [preview, setPreview] = useState<Draft | null>(null)
+  const previewOpen = useRef(false)
+  previewOpen.current = preview !== null
   const [skipped, setSkipped] = useState<string[]>([])
   const [aiOff, setAiOff] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -127,7 +137,8 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
 
   useEffect(() => {
     api.drafts().then(addDrafts).catch(() => setError("Couldn't load drafts."))
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    // Escape closes the receipt preview first, then the panel.
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !previewOpen.current && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
@@ -296,9 +307,70 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
               setForm={(f) => setForms((all) => ({ ...all, [d.id]: f }))}
               busyAll={addingAll}
               onDone={done}
+              onPreview={setPreview}
             />
           ))}
         </ul>
+      </div>
+      {preview && <ReceiptPreview draft={preview} onClose={() => setPreview(null)} />}
+    </div>
+  )
+}
+
+// Full-size view of a receipt. Click the image to zoom in; Escape or the X closes it.
+function ReceiptPreview({ draft, onClose }: { draft: Draft; onClose: () => void }) {
+  const [zoomed, setZoomed] = useState(false)
+  const closeBtn = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    closeBtn.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const isPdf = draft.file_type === 'application/pdf'
+  return (
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Receipt ${draft.original_name}`}
+      onClick={(e) => {
+        e.stopPropagation()
+        onClose()
+      }}
+    >
+      <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
+        <span className="lightbox-name">
+          {draft.original_name}
+          {isPdf && <span className="muted small"> · first page shown</span>}
+        </span>
+        <a className="btn btn-secondary btn-sm" href={`/api/drafts/${draft.id}/original`} download>
+          <Download size={15} /> {isPdf ? 'Download PDF' : 'Download original'}
+        </a>
+        <button ref={closeBtn} className="icon-btn" onClick={onClose} aria-label="Close preview">
+          <X size={16} />
+        </button>
+      </div>
+      <div
+        className={zoomed ? 'lightbox-stage zoomed' : 'lightbox-stage'}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (e.target === e.currentTarget) onClose()
+        }}
+      >
+        <img
+          src={`/api/drafts/${draft.id}/photo`}
+          alt={`Receipt ${draft.original_name}`}
+          onClick={() => setZoomed(!zoomed)}
+          title={zoomed ? 'Click to fit' : 'Click to zoom'}
+        />
       </div>
     </div>
   )

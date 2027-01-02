@@ -34,6 +34,7 @@ class DraftOut(BaseModel):
     source: str
     original_name: str
     has_photo: bool
+    file_type: str | None
     flags: list[str]
     flag_note: str
     merchant: str
@@ -66,7 +67,7 @@ def _ensure_table(db: Session) -> None:
 
 def _out(d: ExpenseDraft) -> DraftOut:
     return DraftOut(
-        id=d.id, source=d.source, original_name=d.original_name, has_photo=bool(d.file_name),
+        id=d.id, source=d.source, original_name=d.original_name, has_photo=bool(d.file_name), file_type=d.content_type,
         flags=[f for f in d.flags.split(",") if f], flag_note=d.flag_note, merchant=d.merchant,
         date=d.date, amount_cents=d.amount_cents, category=d.category, city=d.city, memo=d.memo,
     )
@@ -249,6 +250,19 @@ def draft_photo(draft_id: int = Path(ge=1, le=2_147_483_647), db: Session = Depe
     if not name or not media:
         raise HTTPException(status_code=404, detail="No photo for this draft.")
     return FileResponse(files.path_for(name), media_type=media, headers={"Content-Disposition": "inline"})
+
+
+@router.get("/{draft_id}/original")
+def draft_original(draft_id: int = Path(ge=1, le=2_147_483_647), db: Session = Depends(get_db)) -> FileResponse:
+    """Download the file exactly as it was uploaded (the receipt of record)."""
+    d = _get_draft(db, draft_id)
+    if not d.file_name or not d.content_type:
+        raise HTTPException(status_code=404, detail="No file for this draft.")
+    ext = files.EXTENSIONS.get(d.content_type, "")
+    return FileResponse(
+        files.path_for(d.file_name), media_type=d.content_type,
+        filename=f"receipt-{d.id}{ext}",  # a safe name, not the uploaded one
+    )
 
 
 @router.post("/{draft_id}/confirm")

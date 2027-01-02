@@ -120,6 +120,12 @@ def test_jpeg_webp_heic_and_pdf_are_accepted(seeded_client, reader):
     for d in drafts[2:]:
         assert client.get(f"/api/drafts/{d['id']}/photo").headers["content-type"] == "image/jpeg"
     assert fake.calls == 4
+    # The original comes back exactly as uploaded, as a download with a safe name.
+    original = client.get(f"/api/drafts/{drafts[3]['id']}/original")
+    assert original.content == files[3][1][1]
+    assert original.headers["content-type"] == "application/pdf"
+    assert "attachment" in original.headers["content-disposition"]
+    assert "d.pdf" not in original.headers["content-disposition"]
 
 
 def test_multi_page_pdf_is_flagged(seeded_client, reader):

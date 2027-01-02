@@ -59,6 +59,7 @@ export type Draft = {
   source: 'photo' | 'spreadsheet'
   original_name: string
   has_photo: boolean
+  file_type: string | null
   flags: string[]
   flag_note: string
   merchant: string
