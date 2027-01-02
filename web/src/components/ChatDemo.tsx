@@ -25,9 +25,9 @@ const plan: PlanItem[] = [
     detail: '3 nonstops, all after 9 AM',
     price: 507,
     more: [
-      ['Mon · SFO → Denver', '9:40 AM SFO → 1:10 PM DEN\nUA 1482 · Seat 12C (aisle)'],
-      ['Wed · Denver → Phoenix', '11:15 AM DEN → 1:10 PM PHX\nUA 2217 · Seat 9C (aisle)'],
-      ['Fri · Phoenix → SFO', '4:05 PM PHX → 5:10 PM SFO\nUA 653 · Seat 14C (aisle)'],
+      ['Mon · SFO → DEN', '9:40 AM SFO → 1:10 PM DEN\nUA 1482 · Seat 12C (aisle)'],
+      ['Wed · DEN → PHX', '11:15 AM DEN → 1:10 PM PHX\nUA 2217 · Seat 9C (aisle)'],
+      ['Fri · PHX → SFO', '4:05 PM PHX → 5:10 PM SFO\nUA 653 · Seat 14C (aisle)'],
       ['Seat preference', 'Aisle, front half, no middle seats (from your settings)'],
       ['Skipped', 'A cheaper 8:05 AM flight with only middle seats left'],
       ['Bags', '1 carry-on included'],
