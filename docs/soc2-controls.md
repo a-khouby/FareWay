@@ -18,7 +18,7 @@ SOC 2 (Trust Services Criteria) audits whether a company's controls are designed
 | Access is removed when people leave (CC6.2) | ⬜ | Phase 2: deactivate users, revoke sessions |
 | Data is encrypted in transit and at rest (CC6.7) | 🟡 | HSTS in production; encryption at rest set at the database host when deployed |
 | Security incidents have a response plan (CC7.3–7.4) | ⬜ | Incident response plan doc |
-| Vendors are reviewed (CC9.2) | ⬜ | Vendor list: Anthropic, Duffel, Plaid, hosting provider |
+| Vendors are reviewed (CC9.2) | 🟡 | Anthropic is in use for the AI second opinion and receives only the expense and trip fields listed in `api/app/ai/review.py` (no names, emails, or card data). Duffel, Plaid, and the hosting provider still to review. |
 
 ## Availability
 

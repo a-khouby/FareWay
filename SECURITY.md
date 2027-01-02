@@ -13,7 +13,7 @@ Please report security issues privately through GitHub's **Report a vulnerabilit
 | A03 Software Supply Chain Failures | Pinned versions and lockfiles; Dependabot; `pip-audit` and `npm audit` in CI | Signed releases |
 | A04 Cryptographic Failures | HTTPS enforced in production (HSTS); no secrets in code | Encrypted database and backups at the host; card data never stored (Plaid tokens only) |
 | A05 Injection | Database access through SQLAlchemy with bound parameters; React escapes all output by default | Input validation on every endpoint with Pydantic models |
-| A06 Insecure Design | AI only reads input and suggests; code checks policy and a person confirms every booking | Threat model per feature |
+| A06 Insecure Design | AI only suggests and never changes data; a person makes every decision; only judgment calls are sent to AI, with no names, emails, or card details; expense text is treated as untrusted and AI answers must match a fixed schema | Threat model per feature |
 | A07 Authentication Failures | — | Managed sign-in with MFA, secure session cookies, login rate limits |
 | A08 Software or Data Integrity Failures | CI must pass before changes are trusted; secret scanning | Branch protection on `main`; audit trail of every expense change |
 | A09 Security Logging & Alerting Failures | Every request logged with an ID (no personal data in logs) | Alerts on repeated failed logins and errors |

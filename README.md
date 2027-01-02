@@ -178,6 +178,20 @@ python -m pytest
 | Dashboard says it couldn't load data | Run `python -m app.seed` in the `api` folder. |
 | `Port 5432 is already in use` | Another Postgres is running on your Mac. Stop it, or change `"5432:5432"` to `"5433:5432"` in `docker-compose.yml` and set `DATABASE_URL` to use port 5433. |
 
+## AI second opinion
+
+The expense rules flag clear problems on their own. For judgment calls, like a $90 Best Buy charge with the memo "work stuff", managers can click **Ask AI for a second opinion**. Claude (Haiku) looks at the expense and its trip and answers *looks like business*, *looks personal*, or *needs more information*, with a one-line reason.
+
+- The AI only suggests. It never approves, rejects, or changes an expense.
+- Only judgment calls are sent: expenses flagged as possible personal use, or with a vague memo. Clear-cut expenses are never sent.
+- No names, emails, or card details are sent, only the expense and its trip's purpose, cities, and dates.
+- Merchant names and memos are treated as untrusted text, and answers must match a fixed format or they're thrown away.
+- Each answer is saved, so looking at the same expense again costs nothing.
+
+To turn it on, copy `.env.example` to `.env` in the FareWay folder and add your key from [console.anthropic.com](https://console.anthropic.com/), or run `export ANTHROPIC_API_KEY=your-key` before starting the API. Without a key, the app works normally and the button says AI review is off.
+
+To measure it, run `python -m app.ai.evaluate` in the `api` folder. It reviews 20 planted personal purchases and 20 real business expenses with vague memos, and reports how many personal ones it caught and how many business ones it wrongly accused. See [docs/ai-review.md](docs/ai-review.md).
+
 ## Demo data
 
 `python -m app.seed` creates a fake company, Northwind Medical Supply: 21 employees across every role and a full year of travel (about 140 trips and 2,000 expenses). About 6% of expenses have a problem planted on purpose, such as duplicates, hotels over the nightly limit, missing receipts, expenses outside the trip, and personal purchases. The planted problems are saved as an answer key, which is used to score how well FareWay's expense checks catch them. The same seed always produces the same company, so scores are repeatable.

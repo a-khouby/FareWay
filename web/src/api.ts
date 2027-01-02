@@ -40,7 +40,35 @@ export type FlaggedExpense = Pick<ExpenseRow, 'id' | 'merchant' | 'amount_cents'
 
 export type Metrics = { precision: number | null; recall: number | null; f1: number | null }
 
+export type AIStatus = { enabled: boolean; model: string | null }
+
+export type AIReview = {
+  expense_id: number
+  verdict: 'likely_business' | 'likely_personal' | 'needs_more_info'
+  confidence: 'low' | 'medium' | 'high'
+  reason: string
+  model: string
+  cached: boolean
+}
+
+// POST with a readable error message from the API when something goes wrong.
+async function postJson<T>(path: string): Promise<T> {
+  const res = await fetch(path, { method: 'POST' })
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`
+    try {
+      detail = (await res.json()).detail ?? detail
+    } catch {
+      /* keep the default message */
+    }
+    throw new Error(detail)
+  }
+  return res.json() as Promise<T>
+}
+
 export const api = {
+  aiStatus: () => getJson<AIStatus>('/api/ai/status'),
+  aiReview: (expenseId: number) => postJson<AIReview>(`/api/expenses/${expenseId}/ai-review`),
   flagged: (limit: number, offset: number) =>
     getJson<FlaggedExpense[]>(`/api/expenses/flagged?limit=${limit}&offset=${offset}`),
   scorecard: () => getJson<{ overall: Metrics }>('/api/scorecard'),

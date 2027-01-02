@@ -3,9 +3,9 @@
 Money is stored as whole cents (integers) so there are never rounding errors.
 """
 
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -67,6 +67,20 @@ class Expense(Base):
     has_receipt: Mapped[bool] = mapped_column(Boolean)
     memo: Mapped[str] = mapped_column(String(300), default="")
     payment_method: Mapped[str] = mapped_column(String(30))  # company_card or personal_card
+
+
+class AIReview(Base):
+    """A saved AI second opinion on one expense, so we never pay for the same review twice."""
+
+    __tablename__ = "ai_reviews"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    expense_id: Mapped[int] = mapped_column(ForeignKey("expenses.id"), unique=True, index=True)
+    verdict: Mapped[str] = mapped_column(String(30))  # likely_business, likely_personal, needs_more_info
+    confidence: Mapped[str] = mapped_column(String(10))  # low, medium, high
+    reason: Mapped[str] = mapped_column(String(300))
+    model: Mapped[str] = mapped_column(String(60))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class PlantedIssue(Base):

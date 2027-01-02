@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api, CATEGORY_LABELS, money, type FlaggedExpense, type Metrics } from '../api'
+import { api, CATEGORY_LABELS, money, type AIStatus, type FlaggedExpense, type Metrics } from '../api'
+import AISecondOpinion from './AISecondOpinion'
 
 const size = 5
 const labels: Record<string, string> = {
@@ -35,6 +36,12 @@ export default function ExpenseReview() {
   const [attempt, setAttempt] = useState(0)
   const [rows, setRows] = useState<FlaggedExpense[] | null>(null)
   const [error, setError] = useState(false)
+  const [aiStatus, setAiStatus] = useState<AIStatus | null>(null)
+
+  // Ask once whether the AI second opinion is switched on.
+  useEffect(() => {
+    api.aiStatus().then(setAiStatus).catch(() => setAiStatus({ enabled: false, model: null }))
+  }, [])
   function navigate(next: number) {
     setError(false)
     setRows(null)
@@ -77,6 +84,9 @@ export default function ExpenseReview() {
                 ` ${money(f.actual_cents)} against a ${money(f.limit_cents)} limit.`}
             </p>
           ))}
+          {row.findings.some(f => f.issue_type === 'personal') && (
+            <AISecondOpinion expenseId={row.id} status={aiStatus} />
+          )}
         </details>
       ))}
       <footer>

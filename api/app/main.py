@@ -13,7 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.config import ALLOWED_HOSTS, ALLOWED_ORIGINS, IS_PRODUCTION
 from app.db import database_is_up
-from app.routes import checks, expenses
+from app.routes import ai, checks, expenses
 from app.security import BodySizeLimitMiddleware, RequestLogMiddleware, SecurityHeadersMiddleware
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -57,6 +57,7 @@ async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
 
 app.include_router(expenses.router)
 app.include_router(checks.router)
+app.include_router(ai.router)
 
 
 @app.get("/api/health")

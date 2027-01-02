@@ -5,6 +5,15 @@ a .env file (which git ignores); when deployed, from the host's settings.
 """
 
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# For local development, read a .env file from the FareWay folder if there is one.
+# Production never reads it: settings there come only from the host. Real environment
+# variables always win over the file.
+if os.getenv("ENVIRONMENT") != "production":
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
 
 
 def _list(name: str, default: str) -> list[str]:
