@@ -127,8 +127,10 @@ class ExpenseDraft(Base):
     employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"), index=True)
     source: Mapped[str] = mapped_column(String(20))  # photo, spreadsheet
     original_name: Mapped[str] = mapped_column(String(200), default="")
-    file_name: Mapped[str | None] = mapped_column(String(100))  # random name on disk, photos only
+    file_name: Mapped[str | None] = mapped_column(String(100))  # original file, random name on disk
     content_type: Mapped[str | None] = mapped_column(String(50))
+    preview_name: Mapped[str | None] = mapped_column(String(100))  # JPEG preview for HEIC and PDF
+    preview_type: Mapped[str | None] = mapped_column(String(50))
     file_sha256: Mapped[str | None] = mapped_column(String(64), index=True)
     status: Mapped[str] = mapped_column(String(20), default="needs_review")  # needs_review, confirmed
     flags: Mapped[str] = mapped_column(String(500), default="")  # comma-separated: duplicate, blurry, unreadable, ...

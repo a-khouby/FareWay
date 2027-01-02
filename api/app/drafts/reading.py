@@ -101,10 +101,14 @@ class AnthropicReceiptReader:
             messages=[{
                 "role": "user",
                 "content": [
-                    {"type": "image", "source": {
-                        "type": "base64", "media_type": media_type,
-                        "data": base64.b64encode(image).decode(),
-                    }},
+                    {
+                        # PDFs go in as documents so every page can be read; photos as images.
+                        "type": "document" if media_type == "application/pdf" else "image",
+                        "source": {
+                            "type": "base64", "media_type": media_type,
+                            "data": base64.b64encode(image).decode(),
+                        },
+                    },
                     {"type": "text", "text": "Read this receipt."},
                 ],
             }],

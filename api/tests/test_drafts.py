@@ -85,12 +85,51 @@ def test_blurry_photo_is_flagged(seeded_client, reader):
 def test_non_images_are_skipped_whatever_their_name(seeded_client, reader):
     client, _ = seeded_client
     reader({"readable": False})
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script></svg>'
     r = client.post("/api/drafts/photos", files=[
         ("photos", ("evil.png", b"<script>alert(1)</script>", "image/png")),
-        ("photos", ("notes.pdf", b"%PDF-1.4 ...", "application/pdf")),
+        ("photos", ("broken.pdf", b"%PDF-1.4 not really a pdf", "application/pdf")),
+        ("photos", ("receipt.svg", svg, "image/svg+xml")),
     ])
     assert r.json()["drafts"] == []
-    assert len(r.json()["skipped"]) == 2
+    assert len(r.json()["skipped"]) == 3
+
+
+def _as(fmt: str, **kw) -> bytes:
+    import pillow_heif  # noqa: F401  (registers HEIC support with Pillow)
+    im = Image.open(io.BytesIO(receipt_png(f"{fmt} receipt")))
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, fmt, **kw)
+    return buf.getvalue()
+
+
+def test_jpeg_webp_heic_and_pdf_are_accepted(seeded_client, reader):
+    client, _ = seeded_client
+    fake = reader({"readable": False})
+    files = [
+        ("photos", ("a.jpg", _as("JPEG"), "image/jpeg")),
+        ("photos", ("b.webp", _as("WEBP"), "image/webp")),
+        ("photos", ("c.HEIC", _as("HEIF"), "image/heic")),
+        ("photos", ("d.pdf", _as("PDF"), "application/pdf")),
+    ]
+    r = client.post("/api/drafts/photos", files=files)
+    assert r.status_code == 200, r.text
+    drafts = r.json()["drafts"]
+    assert len(drafts) == 4 and r.json()["skipped"] == []
+    # HEIC and PDF get a JPEG preview the browser can show.
+    for d in drafts[2:]:
+        assert client.get(f"/api/drafts/{d['id']}/photo").headers["content-type"] == "image/jpeg"
+    assert fake.calls == 4
+
+
+def test_multi_page_pdf_is_flagged(seeded_client, reader):
+    client, _ = seeded_client
+    reader({"readable": False})
+    pages = [Image.open(io.BytesIO(receipt_png(f"page {i}"))).convert("RGB") for i in range(2)]
+    buf = io.BytesIO()
+    pages[0].save(buf, "PDF", save_all=True, append_images=pages[1:])
+    d = client.post("/api/drafts/photos", files=[("photos", ("two.pdf", buf.getvalue(), "application/pdf"))]).json()["drafts"][0]
+    assert "multi_page" in d["flags"]
 
 
 def test_without_ai_key_drafts_are_left_for_manual_entry(seeded_client, monkeypatch):

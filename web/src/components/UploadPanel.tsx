@@ -11,6 +11,7 @@ const FLAG_LABELS: Record<string, string> = {
   unread: "Couldn't read",
   manual: 'Fill in details',
   incomplete: 'Missing details',
+  multi_page: 'Several pages',
 }
 
 const TEMPLATE = 'Date,Merchant,Amount,Category,City,Memo\n2026-03-02,Hertz,204.50,car rental,Denver,Rental for client visits\n'
@@ -233,10 +234,10 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
         >
           <Upload size={22} />
-          <strong>{busy ? 'Uploading…' : tab === 'photos' ? 'Drop receipt photos here' : 'Drop a spreadsheet here'}</strong>
+          <strong>{busy ? 'Uploading…' : tab === 'photos' ? 'Drop receipt photos or PDFs here' : 'Drop a spreadsheet here'}</strong>
           <span className="muted small">
             {tab === 'photos'
-              ? 'or click to choose. JPEG, PNG, or WebP, up to 25 at a time.'
+              ? 'or click to choose. JPEG, PNG, HEIC, WebP, or PDF, up to 25 at a time.'
               : 'or click to choose. CSV or Excel with Date, Merchant, and Amount columns.'}
           </span>
           <input
@@ -244,7 +245,7 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
             type="file"
             hidden
             multiple={tab === 'photos'}
-            accept={tab === 'photos' ? 'image/jpeg,image/png,image/webp' : '.csv,.xlsx'}
+            accept={tab === 'photos' ? 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/pdf,.pdf' : '.csv,.xlsx'}
             onChange={(e) => handle(Array.from(e.target.files ?? []))}
           />
         </div>

@@ -31,7 +31,7 @@ Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are peo
 - Bookings are added to expenses automatically
 - Travelers can link their own cards or use the company card
 - Receipt photos taken on a phone are read and added to the expense report
-- Bulk upload: drag and drop up to 25 receipt photos at once, or a CSV or Excel spreadsheet. Each photo or row becomes a draft expense to check and confirm. Claude reads the merchant, date, total, and category from photos when an API key is set
+- Bulk upload: drag and drop up to 25 receipts at once (JPEG, PNG, HEIC from iPhones, WebP, or PDF), or a CSV or Excel spreadsheet. Each photo or row becomes a draft expense to check and confirm. Claude reads the merchant, date, total, and category from photos when an API key is set
 - Flags duplicate or unreadable receipts
 - Reads Uber and Lyft receipt emails to fill in ride costs and travel dates
 - Tracks mileage

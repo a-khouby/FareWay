@@ -137,9 +137,14 @@ async def upload_photos(
         if len(data) > MAX_FILE_BYTES:
             skipped.append(f"{name}: larger than 10 MB")
             continue
-        kind = files.sniff_image_type(data)
+        kind = files.sniff_type(data)
         if kind is None:
-            skipped.append(f"{name}: not a JPEG, PNG, or WebP photo")
+            skipped.append(f"{name}: not a JPEG, PNG, WebP, HEIC, or PDF file")
+            continue
+        try:
+            prepared = files.prepare(data, kind)
+        except files.UnreadableFile:
+            skipped.append(f"{name}: the file couldn't be opened")
             continue
 
         digest = files.sha256(data)
@@ -151,21 +156,27 @@ async def upload_photos(
             ExpenseDraft.employee_id == traveler.id, ExpenseDraft.file_sha256 == digest
         ))
         if digest in seen_hashes or earlier is not None:
-            _flag(draft, "duplicate", "This exact photo was already uploaded.")
+            _flag(draft, "duplicate", "This exact file was already uploaded.")
         seen_hashes.add(digest)
 
-        score = files.blur_score(data)
-        if score is None:
-            skipped.append(f"{name}: the image couldn't be opened")
-            continue
-        if score < files.BLUR_THRESHOLD:
-            _flag(draft, "blurry", "The photo looks blurry. Check the details or retake it.")
+        # Blur only matters for camera photos, not PDFs made on a computer.
+        if kind != "application/pdf":
+            score = files.blur_score(prepared.preview)
+            if score is not None and score < files.BLUR_THRESHOLD:
+                _flag(draft, "blurry", "The photo looks blurry. Check the details or retake it.")
+        if prepared.pages > 1:
+            _flag(draft, "multi_page", f"This PDF has {prepared.pages} pages. Check that it's one receipt.")
 
         draft.file_name = files.save(data, kind)
+        if prepared.preview is not data:
+            draft.preview_name = files.save(prepared.preview, prepared.preview_type)
+        draft.preview_type = prepared.preview_type
 
         if reader is not None:
             try:
-                fields = parse_fields(reader.read(data, kind))
+                # Claude reads PDFs directly; HEIC photos are sent as their JPEG preview.
+                send, send_type = (data, kind) if kind != "image/heic" else (prepared.preview, prepared.preview_type)
+                fields = parse_fields(reader.read(send, send_type))
             except Exception:
                 logger.exception("receipt reading failed")
                 fields = None
@@ -233,10 +244,11 @@ def _get_draft(db: Session, draft_id: int) -> ExpenseDraft:
 @router.get("/{draft_id}/photo")
 def draft_photo(draft_id: int = Path(ge=1, le=2_147_483_647), db: Session = Depends(get_db)) -> FileResponse:
     d = _get_draft(db, draft_id)
-    if not d.file_name or not d.content_type:
+    name = d.preview_name or d.file_name
+    media = d.preview_type or d.content_type
+    if not name or not media:
         raise HTTPException(status_code=404, detail="No photo for this draft.")
-    return FileResponse(files.path_for(d.file_name), media_type=d.content_type,
-                        headers={"Content-Disposition": "inline"})
+    return FileResponse(files.path_for(name), media_type=media, headers={"Content-Disposition": "inline"})
 
 
 @router.post("/{draft_id}/confirm")
@@ -265,11 +277,12 @@ def confirm_draft(
 @router.delete("/{draft_id}")
 def discard_draft(draft_id: int = Path(ge=1, le=2_147_483_647), db: Session = Depends(get_db)) -> dict:
     d = _get_draft(db, draft_id)
-    if d.file_name:
-        try:
-            files.path_for(d.file_name).unlink(missing_ok=True)
-        except ValueError:
-            pass
+    for name in (d.file_name, d.preview_name):
+        if name:
+            try:
+                files.path_for(name).unlink(missing_ok=True)
+            except ValueError:
+                pass
     db.delete(d)
     db.commit()
     return {"discarded": draft_id}
