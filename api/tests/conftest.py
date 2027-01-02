@@ -44,3 +44,14 @@ def seeded_client():
     app.dependency_overrides[get_db] = override
     yield TestClient(app), generate_company(seed=42)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def no_real_outside_services(monkeypatch):
+    """Tests never call Anthropic or Duffel, even if your .env has real keys.
+    Tests that need them install fakes instead."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("DUFFEL_API_KEY", raising=False)
+    import app.trips.duffel as duffel
+    monkeypatch.setattr(duffel, "_inventory", None)
+    yield

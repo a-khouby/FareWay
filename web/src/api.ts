@@ -100,12 +100,45 @@ async function sendFiles<T>(path: string, form: FormData): Promise<T> {
 export type TripStop = { city: string; meeting_date: string; note?: string }
 export type TripRequestBody = { home: string; stops: TripStop[]; return_date: string | null }
 export type PlanItem = { kind: string; label: string; detail: string; price_cents: number; more: [string, string][] }
+export type PlanLeg = {
+  offer_id: string | null
+  label: string
+  day: string
+  flight: string
+  fare_cents: number
+  currency: string
+  seat: string
+}
 export type TripPlan = {
   items: PlanItem[]
   total_cents: number
   notes: string[]
   fare_type: string
+  flight_source: string
+  currency_note: string
+  bookable: boolean
+  legs: PlanLeg[]
   preferences: { seat: string; exit_row: boolean; avoid_middle: boolean; loyalty_airlines: string[] }
+}
+export type Booking = { booking_reference: string; route: string; day: string; airline: string; amount_cents: number; currency: string }
+export type Profile = {
+  complete: boolean
+  title: string
+  given_name: string
+  family_name: string
+  gender: string
+  email: string
+  phone_last4: string
+  born_on_saved: boolean
+}
+export type ProfileIn = {
+  title: string
+  given_name: string
+  family_name: string
+  gender: string
+  born_on: string
+  phone_number: string
+  email: string
 }
 export type TripParse = { request: TripRequestBody | null; unsupported_cities: string[]; message: string }
 
@@ -169,7 +202,12 @@ export const api = {
   confirmDraft: (id: number, body: ConfirmDraft) =>
     postJson<{ expense_id: number; trip_id: number | null }>(`/api/drafts/${id}/confirm`, 'POST', body),
   discardDraft: (id: number) => postJson<{ discarded: number }>(`/api/drafts/${id}`, 'DELETE'),
-  tripSetup: () => getJson<{ cities: string[]; airports: Record<string, string>; ai_reading: boolean }>('/api/trips/setup'),
+  tripSetup: () =>
+    getJson<{ cities: string[]; airports: Record<string, string>; ai_reading: boolean; live_flights: boolean }>('/api/trips/setup'),
+  bookTrip: (request: TripRequestBody, legs: { offer_id: string; fare_cents: number }[]) =>
+    postJson<{ trip_id: number; bookings: Booking[] }>('/api/trips/book', 'POST', { request, legs, confirm: true }),
+  profile: () => getJson<Profile>('/api/profile'),
+  saveProfile: (p: ProfileIn) => postJson<Profile>('/api/profile', 'PUT', p),
   parseTrip: (text: string, today: string) => postJson<TripParse>('/api/trips/parse', 'POST', { text, today }),
   planTrip: (request: TripRequestBody, fare_type: string) =>
     postJson<TripPlan>('/api/trips/plan', 'POST', { request, fare_type }),

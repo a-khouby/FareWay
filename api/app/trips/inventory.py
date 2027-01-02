@@ -26,7 +26,7 @@ DEPARTURES = [6 * 60 + 0, 6 * 60 + 45, 8 * 60 + 5, 9 * 60 + 40, 11 * 60 + 15, 13
 class Flight:
     airline: str
     code: str
-    number: int
+    number: str
     origin: str
     dest: str
     day: date
@@ -37,6 +37,13 @@ class Flight:
     price_cents: int  # cheapest fare
     seats: frozenset[str]  # seat types still open: window, aisle, middle
     exit_row: bool
+    # Set only for real (Duffel) offers:
+    offer_id: str | None = None
+    passenger_id: str | None = None
+    currency: str = "USD"
+    refundable: bool | None = None  # None means "use the simulated fare types"
+    changeable: bool | None = None
+    source: str = "test inventory"
 
     @property
     def flight_no(self) -> str:
@@ -86,7 +93,7 @@ class SimulatedInventory:
             seats = {"window", "aisle", "middle"} if seat_roll > 0.35 else (
                 {"middle"} if seat_roll < 0.12 else {"aisle", "middle"} if seat_roll < 0.24 else {"window", "middle"})
             out.append(Flight(
-                airline=name, code=code, number=rng.randint(100, 2999), origin=a, dest=b, day=day,
+                airline=name, code=code, number=str(rng.randint(100, 2999)), origin=a, dest=b, day=day,
                 depart=dep, arrive=dep + minutes + tz * 60, stops=stops, budget=budget,
                 price_cents=int(price // 100 * 100 + 0), seats=frozenset(seats), exit_row=rng.random() < 0.4,
             ))

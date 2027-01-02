@@ -97,7 +97,8 @@ def _seat_for(f: Flight, prefs: Prefs) -> tuple[str, str]:
         kind = wanted
     else:
         kind = next((k for k in ("aisle", "window") if k in f.seats), "middle")
-    row = 14 if (prefs.exit_row and f.exit_row) else (f.number % 8 + 5 if prefs.cabin_position == "front" else f.number % 15 + 16)
+    seed = sum(map(ord, f.number))
+    row = 14 if (prefs.exit_row and f.exit_row) else (seed % 8 + 5 if prefs.cabin_position == "front" else seed % 15 + 16)
     letter = {"window": "A", "aisle": "C", "middle": "B"}[kind]
     return f"{row}{letter}", kind
 
@@ -109,7 +110,12 @@ def _pick_flight(options: list[Flight], prefs: Prefs, fare: str, earliest: int, 
             return False
         if prefs.avoid_middle and f.seats == frozenset({"middle"}):
             return False
-        if fare == "refundable" and f.budget:
+        if f.refundable is not None:  # a real offer: use its actual fare rules
+            if fare == "refundable" and not f.refundable:
+                return False
+            if fare == "changeable" and not (f.changeable or f.refundable):
+                return False
+        elif fare == "refundable" and f.budget:
             return False  # budget airlines don't sell refundable fares
         return True
 
@@ -127,7 +133,7 @@ def _pick_flight(options: list[Flight], prefs: Prefs, fare: str, earliest: int, 
     usable = [f for f in options if allowed(f)]
     good = [f for f in usable if not f.budget] or usable  # budget airlines only if nothing else
     if not good:
-        raise ValueError(f"No usable flights for {label}.")
+        raise ValueError(f"No flights for {label} match your settings and fare choice.")
     best = min(good, key=lambda f: (score(f), f.depart))
 
     cheapest = min((f for f in options if f.depart >= earliest), key=lambda f: f.price_cents)
@@ -146,7 +152,9 @@ def _pick_flight(options: list[Flight], prefs: Prefs, fare: str, earliest: int, 
             notes.append(f"{label}: skipped a ${saved} cheaper flight that " + " and ".join(reasons) + ".")
 
     seat, kind = _seat_for(best, prefs)
-    return Leg(flight=best, fare_cents=int(best.price_cents * FARE_MULTIPLIER[fare]), seat=seat, seat_type=kind)
+    # Real offers already have the fare's price; simulated ones are priced by fare type.
+    fare_cents = best.price_cents if best.refundable is not None else int(best.price_cents * FARE_MULTIPLIER[fare])
+    return Leg(flight=best, fare_cents=fare_cents, seat=seat, seat_type=kind)
 
 
 def _stay_score(stay: Stay, meeting_days: int) -> int:
@@ -250,4 +258,17 @@ def describe(plan: Plan) -> dict:
         "price_cents": plan.home_rides_cents,
         "more": [["Receipts", "Added to your report automatically"]],
     })
-    return {"items": items, "total_cents": plan.total_cents, "notes": plan.notes, "fare_type": plan.fare_type}
+    sources = {leg.flight.source for leg in plan.legs}
+    currencies = {leg.flight.currency for leg in plan.legs}
+    return {
+        "items": items, "total_cents": plan.total_cents, "notes": plan.notes, "fare_type": plan.fare_type,
+        "flight_source": " and ".join(sorted(sources)),
+        "currency_note": "" if currencies == {"USD"} else "Duffel priced some flights in " + ", ".join(sorted(currencies)) + ".",
+        "bookable": all(leg.flight.offer_id for leg in plan.legs),
+        "legs": [
+            {"offer_id": leg.flight.offer_id, "label": f"{leg.flight.origin} → {leg.flight.dest}",
+             "day": leg.flight.day.isoformat(), "flight": f"{leg.flight.airline} {leg.flight.flight_no}",
+             "fare_cents": leg.fare_cents, "currency": leg.flight.currency, "seat": leg.seat}
+            for leg in plan.legs
+        ],
+    }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Armchair, Check, Plane } from 'lucide-react'
 import { api, type Preferences } from '../api'
 import TravelPrograms from './TravelPrograms'
+import TravelerProfile from './TravelerProfile'
 
 const SEATS: { value: Preferences['seat']; label: string; hint: string }[] = [
   { value: 'window', label: 'Window', hint: 'A view and a wall to lean on' },
@@ -128,6 +129,7 @@ export default function SettingsPage() {
         </section>
       )}
 
+      {prefs && <TravelerProfile />}
       {prefs && <TravelPrograms />}
     </>
   )

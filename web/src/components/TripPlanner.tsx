@@ -2,8 +2,8 @@
 // then FareWay builds a plan with regular code. Booking comes in a later step.
 
 import { useEffect, useState } from 'react'
-import { ChevronDown, Hotel, Info, Plane, Plus, Sparkles, Car, Trash2 } from 'lucide-react'
-import { api, money, type PlanItem, type TripPlan, type TripRequestBody, type TripStop } from '../api'
+import { CheckCircle2, ChevronDown, Hotel, Info, Plane, Plus, Sparkles, Car, Trash2 } from 'lucide-react'
+import { api, money, type Booking, type PlanItem, type TripPlan, type TripRequestBody, type TripStop } from '../api'
 
 const FARES = [
   { value: 'cheapest', label: 'Cheapest' },
@@ -67,7 +67,7 @@ function PlanRow({ item }: { item: PlanItem }) {
   )
 }
 
-export default function TripPlanner() {
+export default function TripPlanner({ onOpenSettings }: { onOpenSettings: () => void }) {
   const [cities, setCities] = useState<string[]>([])
   const [aiReading, setAiReading] = useState(false)
   const [text, setText] = useState('Meeting clients in Denver Tuesday and Phoenix Thursday. Back home Friday.')
@@ -77,6 +77,10 @@ export default function TripPlanner() {
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [liveFlights, setLiveFlights] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [booked, setBooked] = useState<Booking[] | null>(null)
+  const [needsProfile, setNeedsProfile] = useState(false)
 
   useEffect(() => {
     api
@@ -84,6 +88,7 @@ export default function TripPlanner() {
       .then((s) => {
         setCities(s.cities.filter((c) => c !== 'San Francisco'))
         setAiReading(s.ai_reading)
+        setLiveFlights(s.live_flights)
       })
       .catch(() => setError("Couldn't reach the API."))
   }, [])
@@ -108,11 +113,41 @@ export default function TripPlanner() {
   async function build(fareType = fare) {
     setBusy(true)
     setError(null)
+    setBooked(null)
+    setConfirming(false)
     try {
       setPlan(await api.planTrip(trip, fareType))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
       setPlan(null)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function startBooking() {
+    setError(null)
+    try {
+      const profile = await api.profile()
+      setNeedsProfile(!profile.complete)
+      setConfirming(profile.complete)
+    } catch {
+      setError("Couldn't check your traveler details.")
+    }
+  }
+
+  async function book() {
+    if (!plan) return
+    setBusy(true)
+    setError(null)
+    try {
+      const legs = plan.legs.map((l) => ({ offer_id: l.offer_id as string, fare_cents: l.fare_cents }))
+      const result = await api.bookTrip(trip, legs)
+      setBooked(result.bookings)
+      setConfirming(false)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Booking failed.')
+      setConfirming(false)
     } finally {
       setBusy(false)
     }
@@ -138,7 +173,7 @@ export default function TripPlanner() {
           <h1>Plan a trip</h1>
           <p className="muted">
             Tell FareWay where you need to be. It plans flights, hotels, and rides around your meetings.{' '}
-            <span className="demo-badge">Test inventory</span>
+            <span className="demo-badge">{liveFlights ? 'Live test flights (Duffel)' : 'Test inventory'}</span>
           </p>
         </div>
       </header>
@@ -276,12 +311,63 @@ export default function TripPlanner() {
               </ul>
             </div>
           )}
-          <div className="trip-actions">
-            <span className="muted small">Booking arrives in the next step, with Duffel test mode.</span>
-            <button className="btn btn-primary" disabled title="Coming in the next step">
-              Book trip
-            </button>
-          </div>
+          {plan.currency_note && <p className="muted small">{plan.currency_note}</p>}
+          {booked ? (
+            <div className="booked" role="status">
+              <CheckCircle2 size={20} />
+              <div>
+                <strong>Booked in Duffel test mode.</strong> Each flight is on your expense report with its booking.
+                <ul>
+                  {booked.map((b) => (
+                    <li key={b.booking_reference}>
+                      {b.route} · {b.airline} · {b.day} · booking <strong>{b.booking_reference}</strong> ·{' '}
+                      {b.currency === 'USD' ? money(b.amount_cents) : `${(b.amount_cents / 100).toFixed(2)} ${b.currency}`}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : confirming ? (
+            <div className="confirm-box">
+              <p>
+                <strong>Book these {plan.legs.length} flights for {money(plan.legs.reduce((a, l) => a + l.fare_cents, 0))}?</strong>{' '}
+                This places test bookings with Duffel. Hotels and rides are estimates and aren't booked yet.
+              </p>
+              <ul className="muted small">
+                {plan.legs.map((l) => (
+                  <li key={l.label + l.day}>
+                    {l.day} · {l.label} · {l.flight} · seat {l.seat}
+                  </li>
+                ))}
+              </ul>
+              <div className="trip-actions">
+                <button className="btn btn-secondary" onClick={() => setConfirming(false)} disabled={busy}>
+                  Cancel
+                </button>
+                <button className="btn btn-primary" onClick={book} disabled={busy}>
+                  {busy ? 'Booking…' : 'Yes, book it'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="trip-actions">
+              <span className="muted small">
+                Flights from {plan.flight_source}.{' '}
+                {plan.bookable ? 'Nothing is booked until you confirm.' : 'Add a Duffel test token to book these.'}
+              </span>
+              <button className="btn btn-primary" disabled={!plan.bookable || busy} onClick={startBooking}>
+                Book trip
+              </button>
+            </div>
+          )}
+          {needsProfile && !confirming && !booked && (
+            <p className="all-result small">
+              Airlines need your name, date of birth, and phone to issue a ticket.{' '}
+              <button className="link-btn" onClick={onOpenSettings}>
+                Add your traveler details in Settings
+              </button>
+            </p>
+          )}
         </section>
       )}
     </>

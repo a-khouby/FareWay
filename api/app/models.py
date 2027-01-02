@@ -145,6 +145,27 @@ class ExpenseDraft(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class TravelerProfile(Base):
+    """The traveler's details airlines need to issue a ticket, exactly as on their ID.
+
+    Date of birth and phone number are encrypted (see app/crypto.py).
+    """
+
+    __tablename__ = "traveler_profiles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(10))  # mr, ms, mrs, miss, dr
+    given_name: Mapped[str] = mapped_column(String(60))
+    family_name: Mapped[str] = mapped_column(String(60))
+    gender: Mapped[str] = mapped_column(String(1))  # m, f (what airlines accept today)
+    born_on_encrypted: Mapped[str] = mapped_column(String(500))
+    phone_encrypted: Mapped[str] = mapped_column(String(500))
+    phone_last4: Mapped[str] = mapped_column(String(4))
+    email: Mapped[str] = mapped_column(String(200))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class PlantedIssue(Base):
     """The answer key: problems the generator planted on purpose.
 

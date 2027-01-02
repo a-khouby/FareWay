@@ -211,7 +211,7 @@ export default function Dashboard() {
         {active === 'Settings' ? (
           <SettingsPage />
         ) : active === 'Trips' ? (
-          <TripPlanner />
+          <TripPlanner onOpenSettings={() => setActive('Settings')} />
         ) : (
         <>
         <header className="topbar">

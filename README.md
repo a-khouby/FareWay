@@ -188,7 +188,7 @@ python -m pytest
 | Dashboard says it couldn't load data | Run `python -m app.seed` in the `api` folder. |
 | `Port 5432 is already in use` | Another Postgres is running on your Mac. Stop it, or change `"5432:5432"` to `"5433:5432"` in `docker-compose.yml` and set `DATABASE_URL` to use port 5433. |
 
-## Trip planning (in progress)
+## Trip planning and booking
 
 Click **Trips** in the app. Type a request like "Denver Tuesday, Phoenix Thursday, home Friday" and click **Read my trip**, and Claude fills in the trip form (cities and meeting dates). You can also fill in the form yourself. Then **Build plan** puts together flights, hotels, and rides with regular code:
 
@@ -199,7 +199,32 @@ Click **Trips** in the app. Type a request like "Denver Tuesday, Phoenix Thursda
 - Lets you switch between cheapest, free-change, and refundable fares
 - Explains each choice ("skipped a $84 cheaper flight that leaves at 6 AM")
 
-Flights and hotels come from a built-in test inventory for now. Real booking through Duffel's test mode comes next.
+### Booking with Duffel (test mode)
+
+With a Duffel **test** token in `api/.env`, plans use real test flights from Duffel and you can book them. No real tickets are issued and no money moves.
+
+1. Get a test token at app.duffel.com (Developers, then Access tokens, with test mode on). It starts with `duffel_test_`
+2. Add it to `api/.env`:
+   ```
+   DUFFEL_API_KEY=your_test_token
+   ```
+3. Restart the API
+4. In **Settings**, fill in **Traveler details** (name as on your ID, date of birth, phone, email). Airlines need these to issue a ticket
+5. In **Trips**, click **Build plan**, then **Book trip**, then **Yes, book it**
+
+What happens when you book:
+
+- FareWay checks each price again first, and stops without booking anything if a fare went up more than 5%
+- Each flight gets a Duffel booking reference, shown in the app
+- Each flight is added to your expenses as airfare, with the booking reference in the memo
+- Hotels and rides are still estimates and aren't booked yet
+
+Good to know:
+
+- FareWay refuses live tokens (`duffel_live_`) so it can never book a real ticket
+- Duffel's test airline is "Duffel Airways" (code ZZ), so you'll see it next to real airline names
+- If Duffel is down or the token is missing, plans fall back to the built-in test inventory and **Book trip** stays off
+- Seats shown are the ones FareWay would pick. Reserving the exact seat comes in a later update
 
 ## AI second opinion
 
@@ -229,7 +254,7 @@ To measure it, run `python -m app.ai.evaluate` in the `api` folder. It reviews 2
 
 - [ ] Expense core: test company, expense checks, dashboard, scorecard
 - [ ] Roles, approvals, and email notifications
-- [ ] Trip planning: flights, hotels, cars (planner built with test inventory; booking next)
+- [ ] Trip planning: flights, hotels, cars (flight planning and Duffel test-mode booking built; hotel booking and seat reservations next)
 - [ ] Expense capture: cards, receipt photos, bulk upload, rides, mileage
 - [ ] Expense report submission and review
 - [ ] Spending reports and Wrapped summaries

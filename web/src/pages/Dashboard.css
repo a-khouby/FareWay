@@ -1281,3 +1281,80 @@ button.draft-thumb:hover img {
   display: grid;
   gap: 4px;
 }
+
+/* Traveler details and booking */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr 1fr;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.profile-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.profile-grid .settings-actions {
+  margin-top: 4px;
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--brand-hover);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.confirm-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--brand);
+  background: var(--brand-softer);
+}
+
+.confirm-box p {
+  margin: 0 0 6px;
+}
+
+.confirm-box ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.booked {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  color: #33501c;
+}
+
+.booked svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.booked ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 640px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
