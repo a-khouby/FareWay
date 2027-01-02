@@ -1078,3 +1078,206 @@ button.draft-thumb:hover img {
   cursor: zoom-out;
   margin: auto;
 }
+
+/* Trip planner */
+.trip-card {
+  max-width: 860px;
+  margin-bottom: 16px;
+}
+
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.field-label svg {
+  color: var(--brand-hover);
+}
+
+.trip-ask {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.trip-ask textarea {
+  flex: 1;
+  resize: vertical;
+  font: inherit;
+}
+
+.trip-form {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trip-form-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trip-form-head .field-label {
+  margin: 0;
+}
+
+.stop-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stop-num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-hover);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.stop-row select {
+  min-width: 180px;
+}
+
+.stop-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trip-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.trip-actions .tabs {
+  margin: 0;
+}
+
+.trip-actions .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.trip-items {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 4px 14px;
+}
+
+.trip-item {
+  border-bottom: 1px solid #f0f2ec;
+}
+
+.trip-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.trip-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.trip-label {
+  font-weight: 600;
+}
+
+.trip-row:hover .trip-label {
+  color: var(--brand-hover);
+}
+
+.trip-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-chevron {
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.trip-item.open .trip-chevron {
+  transform: rotate(180deg);
+}
+
+.trip-more {
+  margin: 0 0 12px 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--brand-softer);
+  font-size: 0.85rem;
+  display: grid;
+  gap: 6px;
+}
+
+.trip-more div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 10px;
+}
+
+.trip-more dt {
+  color: var(--muted);
+}
+
+.trip-more dd {
+  margin: 0;
+}
+
+.trip-more dd span {
+  display: block;
+}
+
+.trip-more dd span + span {
+  color: var(--muted);
+}
+
+.trip-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0 10px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.trip-notes {
+  margin-top: 16px;
+}
+
+.trip-notes ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  display: grid;
+  gap: 4px;
+}

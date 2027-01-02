@@ -188,6 +188,19 @@ python -m pytest
 | Dashboard says it couldn't load data | Run `python -m app.seed` in the `api` folder. |
 | `Port 5432 is already in use` | Another Postgres is running on your Mac. Stop it, or change `"5432:5432"` to `"5433:5432"` in `docker-compose.yml` and set `DATABASE_URL` to use port 5433. |
 
+## Trip planning (in progress)
+
+Click **Trips** in the app. Type a request like "Denver Tuesday, Phoenix Thursday, home Friday" and click **Read my trip**, and Claude fills in the trip form (cities and meeting dates). You can also fill in the form yourself. Then **Build plan** puts together flights, hotels, and rides with regular code:
+
+- Flies you in the day before each meeting, or that evening when meetings are on back-to-back days
+- No flights before 8 AM, prefers nonstops, and skips budget airlines and middle-seat-only flights when there's a better option
+- Uses your seat preferences, and prefers airlines where you have a frequent flyer number
+- Compares hotels by total cost, including rides or a rental car and the time it takes to get to your meeting, and stays under the company's nightly limit
+- Lets you switch between cheapest, free-change, and refundable fares
+- Explains each choice ("skipped a $84 cheaper flight that leaves at 6 AM")
+
+Flights and hotels come from a built-in test inventory for now. Real booking through Duffel's test mode comes next.
+
 ## AI second opinion
 
 The expense rules flag clear problems on their own. For judgment calls, like a $90 Best Buy charge with the memo "work stuff", managers can click **Ask AI for a second opinion**. Claude (Haiku) looks at the expense and its trip and answers *looks like business*, *looks personal*, or *needs more information*, with a one-line reason.
@@ -216,7 +229,7 @@ To measure it, run `python -m app.ai.evaluate` in the `api` folder. It reviews 2
 
 - [ ] Expense core: test company, expense checks, dashboard, scorecard
 - [ ] Roles, approvals, and email notifications
-- [ ] Trip planning: flights, hotels, cars
+- [ ] Trip planning: flights, hotels, cars (planner built with test inventory; booking next)
 - [ ] Expense capture: cards, receipt photos, bulk upload, rides, mileage
 - [ ] Expense report submission and review
 - [ ] Spending reports and Wrapped summaries

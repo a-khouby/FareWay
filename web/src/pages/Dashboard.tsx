@@ -22,6 +22,7 @@ import Logo from '../components/Logo'
 import ExpenseReview from '../components/ExpenseReview'
 import SettingsPage from '../components/SettingsPage'
 import UploadPanel from '../components/UploadPanel'
+import TripPlanner from '../components/TripPlanner'
 import { api, CATEGORY_LABELS, money, type ExpenseRow, type Summary } from '../api'
 import './Dashboard.css'
 
@@ -209,6 +210,8 @@ export default function Dashboard() {
       <main className="main">
         {active === 'Settings' ? (
           <SettingsPage />
+        ) : active === 'Trips' ? (
+          <TripPlanner />
         ) : (
         <>
         <header className="topbar">
@@ -222,7 +225,7 @@ export default function Dashboard() {
             <button className="btn btn-secondary" onClick={() => setUploading(true)}>
               <Upload size={16} /> Upload receipts
             </button>
-            <button className="btn btn-primary">
+            <button className="btn btn-primary" onClick={() => setActive('Trips')}>
               <Plus size={16} /> New trip
             </button>
           </div>

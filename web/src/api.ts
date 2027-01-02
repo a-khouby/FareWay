@@ -97,6 +97,18 @@ async function sendFiles<T>(path: string, form: FormData): Promise<T> {
   return res.json() as Promise<T>
 }
 
+export type TripStop = { city: string; meeting_date: string; note?: string }
+export type TripRequestBody = { home: string; stops: TripStop[]; return_date: string | null }
+export type PlanItem = { kind: string; label: string; detail: string; price_cents: number; more: [string, string][] }
+export type TripPlan = {
+  items: PlanItem[]
+  total_cents: number
+  notes: string[]
+  fare_type: string
+  preferences: { seat: string; exit_row: boolean; avoid_middle: boolean; loyalty_airlines: string[] }
+}
+export type TripParse = { request: TripRequestBody | null; unsupported_cities: string[]; message: string }
+
 export type AIStatus = { enabled: boolean; model: string | null }
 
 export type AIReview = {
@@ -157,6 +169,10 @@ export const api = {
   confirmDraft: (id: number, body: ConfirmDraft) =>
     postJson<{ expense_id: number; trip_id: number | null }>(`/api/drafts/${id}/confirm`, 'POST', body),
   discardDraft: (id: number) => postJson<{ discarded: number }>(`/api/drafts/${id}`, 'DELETE'),
+  tripSetup: () => getJson<{ cities: string[]; airports: Record<string, string>; ai_reading: boolean }>('/api/trips/setup'),
+  parseTrip: (text: string, today: string) => postJson<TripParse>('/api/trips/parse', 'POST', { text, today }),
+  planTrip: (request: TripRequestBody, fare_type: string) =>
+    postJson<TripPlan>('/api/trips/plan', 'POST', { request, fare_type }),
   aiStatus: () => getJson<AIStatus>('/api/ai/status'),
   aiReview: (expenseId: number) => postJson<AIReview>(`/api/expenses/${expenseId}/ai-review`),
   flagged: (limit: number, offset: number) =>

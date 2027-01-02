@@ -13,7 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.config import ALLOWED_HOSTS, ALLOWED_ORIGINS, IS_PRODUCTION
 from app.db import database_is_up
-from app.routes import ai, checks, drafts, expenses, preferences, programs
+from app.routes import ai, checks, drafts, expenses, preferences, programs, trips
 from app.security import BodySizeLimitMiddleware, RequestLogMiddleware, SecurityHeadersMiddleware
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -61,6 +61,7 @@ app.include_router(ai.router)
 app.include_router(preferences.router)
 app.include_router(programs.router)
 app.include_router(drafts.router)
+app.include_router(trips.router)
 
 
 @app.get("/api/health")
