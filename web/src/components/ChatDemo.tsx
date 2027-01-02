@@ -10,10 +10,11 @@ import { Bot, Car, CheckCircle2, Hotel, Plane, RotateCcw } from 'lucide-react'
 
 type PlanItem = { icon: typeof Plane; label: string; detail: string; price: number }
 
+// Example data for the demo. Hotel names and addresses are made up.
 const plan: PlanItem[] = [
-  { icon: Plane, label: 'Flights · SFO → DEN → PHX → SFO', detail: '3 nonstops, all after 9 AM', price: 507 },
-  { icon: Hotel, label: 'Denver hotel · 2 nights', detail: '6 min walk to client office', price: 318 },
-  { icon: Hotel, label: 'Phoenix hotel + car · 2 nights', detail: 'Cheaper than staying downtown', price: 401 },
+  { icon: Plane, label: 'United · SFO → DEN → PHX → SFO', detail: '3 nonstops, all after 9 AM', price: 507 },
+  { icon: Hotel, label: 'Blake Street Hotel, Denver · 2 nights', detail: '1650 Blake St · 6 min walk to client', price: 318 },
+  { icon: Hotel, label: 'Roosevelt Row Suites, Phoenix · 2 nights', detail: '215 E Roosevelt St · plus rental car', price: 401 },
   { icon: Car, label: 'Rides to and from SFO', detail: 'Estimated', price: 58 },
 ]
 

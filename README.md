@@ -20,6 +20,7 @@ Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are peo
 - Does not default to budget airlines just because they are cheaper
 - Lets travelers choose between cheapest, refundable, or same-day-change fares
 - Follows company travel policy and each traveler's preferences
+- Every plan names the airline for each flight, and the hotel's name and address
 - Books only after the traveler confirms
 
 ## Expense capture
