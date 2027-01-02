@@ -111,10 +111,12 @@ cd FareWay
 
 **3. Set up the API's Python packages**
 
+This makes a private folder for the project's packages (`.venv`), turns it on (your prompt then starts with `(.venv)`), and installs the packages.
+
 ```bash
 cd api
-python3 -m venv .venv            # a private folder for this project's packages
-source .venv/bin/activate        # turn it on (your prompt now starts with (.venv))
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 cd ..
 ```
@@ -133,11 +135,13 @@ You need two Terminal windows, both starting in the `FareWay` folder you cloned.
 
 **Terminal 1: database and API**
 
+Start the database (Docker Desktop must be open), turn on the Python sandbox, load the demo company, and start the API. You only need `python -m app.seed` the first time, or to reset the demo data.
+
 ```bash
-docker compose up -d             # start the database (Docker Desktop must be open)
+docker compose up -d
 cd api
 source .venv/bin/activate
-python -m app.seed               # load the demo company (only needed once, or to reset the data)
+python -m app.seed
 uvicorn app.main:app --reload --no-server-header
 ```
 
@@ -176,7 +180,8 @@ python -m pytest
 | --- | --- |
 | `zsh: command not found: docker` | Make sure Docker Desktop is open and fully started, then quit Terminal (`Cmd + Q`) and open a new one. If it still fails, run `export PATH="$PATH:/Applications/Docker.app/Contents/Resources/bin"` and try again. |
 | `Cannot connect to the Docker daemon` | Docker Desktop isn't running. Open it and wait for the whale icon to stop moving. |
-| `ModuleNotFoundError` or `uvicorn: command not found` | The Python sandbox isn't on. Run `source .venv/bin/activate` inside the `api` folder. |
+| `ModuleNotFoundError` or `uvicorn: command not found` | The Python sandbox isn't on, or new packages were added since you last installed. Inside the `api` folder, run `source .venv/bin/activate`, then `pip install -r requirements.txt`. |
+| `zsh: number expected` or `command not found: #` | You pasted a comment line. Paste only the commands, one at a time. |
 | `connection refused` on port 5432 | The database isn't running. Run `docker compose up -d` in the `FareWay` folder. |
 | Sidebar says **Connection problem** | The API isn't running. Start it in Terminal 1. |
 | Dashboard says it couldn't load data | Run `python -m app.seed` in the `api` folder. |
