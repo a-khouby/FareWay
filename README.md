@@ -129,6 +129,24 @@ npm install
 cd ..
 ```
 
+**5. Add your keys (optional)**
+
+FareWay runs without any keys. Keys turn on extra features, and they live in a `.env` file in the `FareWay` folder, which git ignores, so they never get committed.
+
+```bash
+cp .env.example .env
+open -e .env
+```
+
+Fill in the lines you want, then save:
+
+| Line in `.env` | What it turns on | Where to get it |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY=` | Reading typed trips and receipt photos, and the AI second opinion | [console.anthropic.com](https://console.anthropic.com) |
+| `DUFFEL_API_KEY=` | Live test flights and booking in **Trips** | [app.duffel.com](https://app.duffel.com), in test mode. Must start with `duffel_test_` |
+
+Run these from the `FareWay` folder, not `api`. Restart the API after changing `.env`. If you already have a `.env`, skip the `cp` line so you don't overwrite it.
+
 ### Every time you run the app
 
 You need two Terminal windows, both starting in the `FareWay` folder you cloned.
@@ -165,6 +183,7 @@ Leave this one running too, then open:
 - Stop the API or web app: press `Ctrl + C` in its Terminal window
 - Stop the database: `docker compose down` (your data is kept for next time)
 - Get the latest code: `git pull` in the `FareWay` folder, then rerun `pip install -r requirements.txt` (in `api`, with `.venv` on) and `npm install` (in `web`) in case packages changed
+- If an update adds new database tables (like Traveler details did), run `python -m app.seed` in `api` once. This resets the demo data, including any test trips and traveler details you saved
 
 ### Running the tests
 
@@ -186,6 +205,12 @@ python -m pytest
 | `connection refused` on port 5432 | The database isn't running. Run `docker compose up -d` in the `FareWay` folder. |
 | Sidebar says **Connection problem** | The API isn't running. Start it in Terminal 1. |
 | Dashboard says it couldn't load data | Run `python -m app.seed` in the `api` folder. |
+| Settings won't load **Traveler details**, or **Book trip** shows an error right away | The new table isn't in your database yet. Run `python -m app.seed` in the `api` folder, then restart the API. |
+| Trips badge says **Test inventory** even though you added a Duffel token | The API was started before the token was added. Stop it with `Ctrl + C` and start it again. Check the line is `DUFFEL_API_KEY=duffel_test_...` with no quotes or spaces. |
+| "Only Duffel test tokens (duffel_test_...) are allowed." | You used a live token. Switch Duffel's dashboard to test mode and make a test token. |
+| "Duffel didn't accept the token." | The token was revoked or copied wrong. Make a new test token in Duffel and replace the line in `.env`. |
+| "A flight's price went up since the plan was built." | Nothing was booked. Click **Build plan** again for fresh prices, then book. |
+| "That flight isn't available anymore." | Duffel offers expire after a short time. Click **Build plan** again. |
 | `Port 5432 is already in use` | Another Postgres is running on your Mac. Stop it, or change `"5432:5432"` to `"5433:5432"` in `docker-compose.yml` and set `DATABASE_URL` to use port 5433. |
 
 ## Trip planning and booking
@@ -201,10 +226,10 @@ Click **Trips** in the app. Type a request like "Denver Tuesday, Phoenix Thursda
 
 ### Booking with Duffel (test mode)
 
-With a Duffel **test** token in `api/.env`, plans use real test flights from Duffel and you can book them. No real tickets are issued and no money moves.
+With a Duffel **test** token in `.env` (in the `FareWay` folder), plans use real test flights from Duffel and you can book them. No real tickets are issued and no money moves.
 
-1. Get a test token at app.duffel.com (Developers, then Access tokens, with test mode on). It starts with `duffel_test_`
-2. Add it to `api/.env`:
+1. Get a test token at app.duffel.com (turn on test mode, then Developers, then Access tokens). It starts with `duffel_test_`
+2. Add it to `.env` in the `FareWay` folder:
    ```
    DUFFEL_API_KEY=your_test_token
    ```
