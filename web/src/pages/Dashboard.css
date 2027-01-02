@@ -950,3 +950,33 @@ tbody tr:hover {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.drafts-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 10px;
+  position: sticky;
+  top: -24px;
+  padding: 10px 0;
+  background: var(--bg);
+  z-index: 1;
+}
+
+.drafts-bar .drafts-title {
+  margin: 0;
+}
+
+.drafts-bar .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.all-result {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--brand-softer);
+  color: var(--text);
+}

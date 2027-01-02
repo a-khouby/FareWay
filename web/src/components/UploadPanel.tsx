@@ -1,7 +1,7 @@
 // Bulk upload: drop in receipt photos or a spreadsheet, then check each draft and confirm it.
 
 import { useEffect, useRef, useState, type DragEvent } from 'react'
-import { Check, FileSpreadsheet, Image as ImageIcon, Trash2, Upload, X } from 'lucide-react'
+import { Check, CheckCheck, FileSpreadsheet, Image as ImageIcon, Trash2, Upload, X } from 'lucide-react'
 import { api, CATEGORY_LABELS, type ConfirmDraft, type Draft } from '../api'
 
 const FLAG_LABELS: Record<string, string> = {
@@ -34,8 +34,14 @@ function toConfirm(f: Form): ConfirmDraft | null {
   return { merchant: f.merchant.trim(), date: f.date, amount_cents: cents, category: f.category, city: f.city, memo: f.memo }
 }
 
-function DraftCard({ draft, onDone }: { draft: Draft; onDone: (id: number) => void }) {
-  const [form, setForm] = useState<Form>(() => toForm(draft))
+function DraftCard(props: {
+  draft: Draft
+  form: Form
+  setForm: (f: Form) => void
+  busyAll: boolean
+  onDone: (id: number) => void
+}) {
+  const { draft, form, setForm, busyAll, onDone } = props
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const ready = toConfirm(form)
@@ -88,10 +94,10 @@ function DraftCard({ draft, onDone }: { draft: Draft; onDone: (id: number) => vo
           <input className="text-input" placeholder="Memo (what it was for)" value={form.memo} onChange={set('memo')} aria-label="Memo" />
         </div>
         <div className="draft-actions">
-          <button className="btn btn-primary btn-sm" disabled={!ready || busy} onClick={() => ready && act(() => api.confirmDraft(draft.id, ready))}>
+          <button className="btn btn-primary btn-sm" disabled={!ready || busy || busyAll} onClick={() => ready && act(() => api.confirmDraft(draft.id, ready))}>
             <Check size={15} /> Add expense
           </button>
-          <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => act(() => api.discardDraft(draft.id))}>
+          <button className="btn btn-secondary btn-sm" disabled={busy || busyAll} onClick={() => act(() => api.discardDraft(draft.id))}>
             <Trash2 size={15} /> Discard
           </button>
           {error && (
@@ -108,6 +114,9 @@ function DraftCard({ draft, onDone }: { draft: Draft; onDone: (id: number) => vo
 export default function UploadPanel({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
   const [tab, setTab] = useState<'photos' | 'sheet'>('photos')
   const [drafts, setDrafts] = useState<Draft[]>([])
+  const [forms, setForms] = useState<Record<number, Form>>({})
+  const [addingAll, setAddingAll] = useState(false)
+  const [allResult, setAllResult] = useState<string | null>(null)
   const [skipped, setSkipped] = useState<string[]>([])
   const [aiOff, setAiOff] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -116,7 +125,7 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
   const input = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    api.drafts().then(setDrafts).catch(() => setError("Couldn't load drafts."))
+    api.drafts().then(addDrafts).catch(() => setError("Couldn't load drafts."))
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -129,7 +138,7 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
     setSkipped([])
     try {
       const result = tab === 'photos' ? await api.uploadPhotos(files) : await api.uploadSpreadsheet(files[0])
-      setDrafts((d) => [...d, ...result.drafts])
+      addDrafts(result.drafts)
       setSkipped(result.skipped)
       if (tab === 'photos') setAiOff(!result.ai_reading)
     } catch (e) {
@@ -138,6 +147,44 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
       setBusy(false)
       if (input.current) input.current.value = ''
     }
+  }
+
+  // Each draft's editable fields live here, so "Add all" can see every edit.
+  function addDrafts(list: Draft[]) {
+    setDrafts((d) => [...d, ...list])
+    setForms((f) => ({ ...f, ...Object.fromEntries(list.map((d) => [d.id, toForm(d)])) }))
+  }
+
+  // Drafts that have every field filled in. Possible duplicates are left for a person to check.
+  const readyIds = drafts
+    .filter((d) => !d.flags.includes('duplicate') && forms[d.id] && toConfirm(forms[d.id]))
+    .map((d) => d.id)
+  const heldDuplicates = drafts.filter((d) => d.flags.includes('duplicate')).length
+  const incomplete = drafts.length - readyIds.length - heldDuplicates
+
+  async function addAll() {
+    setAddingAll(true)
+    setAllResult(null)
+    let added = 0
+    let failed = 0
+    for (const id of readyIds) {
+      const body = toConfirm(forms[id])
+      if (!body) continue
+      try {
+        await api.confirmDraft(id, body)
+        setDrafts((d) => d.filter((x) => x.id !== id))
+        added++
+      } catch {
+        failed++
+      }
+    }
+    setAddingAll(false)
+    if (added) onAdded()
+    const parts = [`Added ${added} expense${added === 1 ? '' : 's'}.`]
+    if (failed) parts.push(`${failed} couldn't be added. Try them one at a time.`)
+    if (heldDuplicates) parts.push(`${heldDuplicates} possible duplicate${heldDuplicates === 1 ? ' was' : 's were'} left for you to check.`)
+    if (incomplete) parts.push(`${incomplete} still need${incomplete === 1 ? 's' : ''} details.`)
+    setAllResult(parts.join(' '))
   }
 
   function onDrop(e: DragEvent) {
@@ -223,12 +270,32 @@ export default function UploadPanel({ onClose, onAdded }: { onClose: () => void;
           </ul>
         )}
 
-        <h3 className="drafts-title">
-          {drafts.length ? `${drafts.length} to review` : 'Nothing to review yet'}
-        </h3>
+        <div className="drafts-bar">
+          <h3 className="drafts-title">
+            {drafts.length ? `${drafts.length} to review` : 'Nothing to review yet'}
+          </h3>
+          {drafts.length > 0 && (
+            <button className="btn btn-primary btn-sm" disabled={!readyIds.length || addingAll || busy} onClick={addAll}>
+              <CheckCheck size={15} />
+              {addingAll ? 'Adding…' : `Add all ready (${readyIds.length})`}
+            </button>
+          )}
+        </div>
+        {allResult && (
+          <p className="all-result small" role="status">
+            {allResult}
+          </p>
+        )}
         <ul className="draft-list">
           {drafts.map((d) => (
-            <DraftCard key={d.id} draft={d} onDone={done} />
+            <DraftCard
+              key={d.id}
+              draft={d}
+              form={forms[d.id] ?? toForm(d)}
+              setForm={(f) => setForms((all) => ({ ...all, [d.id]: f }))}
+              busyAll={addingAll}
+              onDone={done}
+            />
           ))}
         </ul>
       </div>
