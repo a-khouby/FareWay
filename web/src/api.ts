@@ -40,6 +40,13 @@ export type FlaggedExpense = Pick<ExpenseRow, 'id' | 'merchant' | 'amount_cents'
 
 export type Metrics = { precision: number | null; recall: number | null; f1: number | null }
 
+export type Preferences = {
+  seat: 'window' | 'aisle' | 'no_preference'
+  exit_row: boolean
+  avoid_middle: boolean
+  cabin_position: 'front' | 'any'
+}
+
 export type AIStatus = { enabled: boolean; model: string | null }
 
 export type AIReview = {
@@ -52,8 +59,12 @@ export type AIReview = {
 }
 
 // POST with a readable error message from the API when something goes wrong.
-async function postJson<T>(path: string): Promise<T> {
-  const res = await fetch(path, { method: 'POST' })
+async function postJson<T>(path: string, method = 'POST', body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
   if (!res.ok) {
     let detail = `Request failed (${res.status})`
     try {
@@ -67,6 +78,9 @@ async function postJson<T>(path: string): Promise<T> {
 }
 
 export const api = {
+  preferences: () => getJson<Preferences & { traveler: string }>('/api/preferences'),
+  savePreferences: (prefs: Preferences) =>
+    postJson<Preferences & { traveler: string }>('/api/preferences', 'PUT', prefs),
   aiStatus: () => getJson<AIStatus>('/api/ai/status'),
   aiReview: (expenseId: number) => postJson<AIReview>(`/api/expenses/${expenseId}/ai-review`),
   flagged: (limit: number, offset: number) =>

@@ -83,6 +83,20 @@ class AIReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class TravelerPreference(Base):
+    """A traveler's saved booking preferences. The trip planner reads these for every plan."""
+
+    __tablename__ = "traveler_preferences"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"), unique=True, index=True)
+    seat: Mapped[str] = mapped_column(String(20), default="aisle")  # window, aisle, no_preference
+    exit_row: Mapped[bool] = mapped_column(Boolean, default=False)
+    avoid_middle: Mapped[bool] = mapped_column(Boolean, default=True)
+    cabin_position: Mapped[str] = mapped_column(String(20), default="any")  # front, any
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class PlantedIssue(Base):
     """The answer key: problems the generator planted on purpose.
 

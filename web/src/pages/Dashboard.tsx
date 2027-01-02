@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import Logo from '../components/Logo'
 import ExpenseReview from '../components/ExpenseReview'
+import SettingsPage from '../components/SettingsPage'
 import { api, CATEGORY_LABELS, money, type ExpenseRow, type Summary } from '../api'
 import './Dashboard.css'
 
@@ -199,6 +200,10 @@ export default function Dashboard() {
       </aside>
 
       <main className="main">
+        {active === 'Settings' ? (
+          <SettingsPage />
+        ) : (
+        <>
         <header className="topbar">
           <div>
             <h1>{summary?.company ?? 'Welcome back'}</h1>
@@ -251,6 +256,8 @@ export default function Dashboard() {
 
             <ExpenseTable rows={rows} />
           </>
+        )}
+        </>
         )}
       </main>
     </div>

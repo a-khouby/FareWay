@@ -254,7 +254,7 @@
 
 .plan-more div {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 128px 1fr;
   gap: 8px;
 }
 
@@ -265,6 +265,14 @@
 .plan-more dd {
   margin: 0;
   color: var(--text);
+}
+
+.plan-more dd span {
+  display: block;
+}
+
+.plan-more dd span + span {
+  color: var(--muted);
 }
 
 .plan-icon {
