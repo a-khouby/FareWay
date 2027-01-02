@@ -4,6 +4,12 @@ Travel planning and expense reporting for people who travel for work.
 
 **Status:** in development (Phase 1: expense core)
 
+## How it works
+
+![How FareWay works: architecture, booking a trip, and the expense report flow](docs/images/how-it-works.png)
+
+Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are people, the apps, and outside services.
+
 ## Trip planning
 
 - Plans a full trip from one request: flights, hotel, rental car or rides, and travel between home and the airport
