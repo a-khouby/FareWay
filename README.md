@@ -8,7 +8,7 @@ Travel planning and expense reporting for people who travel for work.
 
 ![How FareWay works: architecture, booking a trip, and the expense report flow](docs/images/how-it-works.png)
 
-Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are people, the apps, and outside services. Boxes marked **Built** are working today; the rest are planned.
+Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are people, the apps, and outside services.
 
 ## Trip planning
 
