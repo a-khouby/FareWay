@@ -6,16 +6,71 @@
 // moves while the conversation plays, and there's nothing to scroll.
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { Bot, Car, CheckCircle2, Hotel, Plane, RotateCcw } from 'lucide-react'
+import { Bot, Car, CheckCircle2, ChevronDown, Hotel, Plane, RotateCcw } from 'lucide-react'
 
-type PlanItem = { icon: typeof Plane; label: string; detail: string; price: number }
+type PlanItem = {
+  icon: typeof Plane
+  label: string
+  detail: string
+  price: number
+  more: [string, string][] // extra details shown when the row is expanded
+}
 
-// Example data for the demo. Hotel names and addresses are made up.
+// Example data for the demo. Flight numbers, hotel names, addresses, and
+// confirmation codes are made up.
 const plan: PlanItem[] = [
-  { icon: Plane, label: 'United · SFO → DEN → PHX → SFO', detail: '3 nonstops, all after 9 AM', price: 507 },
-  { icon: Hotel, label: 'Blake Street Hotel, Denver · 2 nights', detail: '1650 Blake St · 6 min walk to client', price: 318 },
-  { icon: Hotel, label: 'Roosevelt Row Suites, Phoenix · 2 nights', detail: '215 E Roosevelt St · plus rental car', price: 401 },
-  { icon: Car, label: 'Rides to and from SFO', detail: 'Estimated', price: 58 },
+  {
+    icon: Plane,
+    label: 'United · SFO → DEN → PHX → SFO',
+    detail: '3 nonstops, all after 9 AM',
+    price: 507,
+    more: [
+      ['Mon', 'UA 1482 · 9:40 AM → 1:10 PM · Seat 12C'],
+      ['Wed', 'UA 2217 · 11:15 AM → 1:10 PM · Seat 9C'],
+      ['Fri', 'UA 653 · 4:05 PM → 5:10 PM · Seat 14C'],
+      ['Seat preference', 'Aisle, front half of the cabin (matched on all 3)'],
+      ['Skipped', 'A cheaper 8:05 AM flight with only middle seats left'],
+      ['Bags', '1 carry-on included'],
+      ['Confirmation', 'KX7Q2M'],
+    ],
+  },
+  {
+    icon: Hotel,
+    label: 'Blake Street Hotel, Denver · 2 nights',
+    detail: '1650 Blake St · 6 min walk to client',
+    price: 318,
+    more: [
+      ['Check-in', 'Mon, 3 PM'],
+      ['Check-out', 'Wed, 11 AM'],
+      ['Room', '1 king, non-smoking'],
+      ['Cancellation', 'Free until 24 hours before check-in'],
+      ['Confirmation', 'BSH-48213'],
+    ],
+  },
+  {
+    icon: Hotel,
+    label: 'Roosevelt Row Suites, Phoenix · 2 nights',
+    detail: '215 E Roosevelt St · plus rental car',
+    price: 401,
+    more: [
+      ['Check-in', 'Wed, 3 PM'],
+      ['Check-out', 'Fri, 11 AM'],
+      ['Rental car', 'Enterprise compact, pick up at PHX Rental Car Center'],
+      ['Why this option', '$64 cheaper than downtown, client is a 12 min drive'],
+      ['Confirmation', 'RRS-77590 · Car ENT-3312'],
+    ],
+  },
+  {
+    icon: Car,
+    label: 'Rides to and from SFO',
+    detail: 'Estimated',
+    price: 58,
+    more: [
+      ['Mon', 'Home → SFO, pickup 7:45 AM'],
+      ['Fri', 'SFO → home, after landing'],
+      ['Receipts', 'Added to your report automatically'],
+    ],
+  },
 ]
 
 const total = plan.reduce((sum, item) => sum + item.price, 0)
@@ -41,6 +96,37 @@ function Step({ at, shown, className, children }: StepProps) {
           <span />
           <span />
         </span>
+      )}
+    </div>
+  )
+}
+
+// One line of the trip plan. Click it to see the full details.
+function PlanRow({ item }: { item: PlanItem }) {
+  const [open, setOpen] = useState(false)
+  const Icon = item.icon
+  return (
+    <div className={open ? 'plan-item open' : 'plan-item'}>
+      <button className="plan-row" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="plan-icon">
+          <Icon size={14} />
+        </span>
+        <span className="plan-text">
+          <span className="plan-label">{item.label}</span>
+          <span className="plan-detail">{item.detail}</span>
+        </span>
+        <span className="plan-price">${item.price}</span>
+        <ChevronDown size={15} className="plan-chevron" aria-hidden="true" />
+      </button>
+      {open && (
+        <dl className="plan-more">
+          {item.more.map(([k, v]) => (
+            <div key={k + v}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
       )}
     </div>
   )
@@ -79,17 +165,8 @@ export default function ChatDemo() {
         <Step at={2} shown={shown} className="bot">
           <p>Here's the trip I'd book. I skipped a 6 AM flight that was $40 cheaper.</p>
           <div className="plan">
-            {plan.map(({ icon: Icon, label, detail, price }) => (
-              <div className="plan-row" key={label}>
-                <span className="plan-icon">
-                  <Icon size={14} />
-                </span>
-                <div className="plan-text">
-                  <div className="plan-label">{label}</div>
-                  <div className="plan-detail">{detail}</div>
-                </div>
-                <span className="plan-price">${price}</span>
-              </div>
+            {plan.map((item) => (
+              <PlanRow key={item.label} item={item} />
             ))}
             <div className="plan-total">
               <span>Trip total</span>

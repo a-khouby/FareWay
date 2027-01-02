@@ -18,9 +18,11 @@ Green boxes are regular code, blue boxes are AI (Claude), and gray boxes are peo
 - Prefers nonstop flights
 - Books reasonable departure times and avoids early-morning flights
 - Does not default to budget airlines just because they are cheaper
+- Books seats to match each traveler's preference (window, aisle, or exit row) and avoids flights where only middle seats are left
 - Lets travelers choose between cheapest, refundable, or same-day-change fares
 - Follows company travel policy and each traveler's preferences
 - Every plan names the airline for each flight, and the hotel's name and address
+- Each part of a plan expands to show full details: flight numbers, times, seats, check-in and check-out, cancellation rules, and confirmation numbers
 - Books only after the traveler confirms
 
 ## Expense capture

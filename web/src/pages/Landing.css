@@ -34,7 +34,8 @@
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   gap: 56px;
-  align-items: center;
+  /* Top-aligned so expanding the chat never moves the headline */
+  align-items: start;
   padding: 28px 0 64px;
 }
 
@@ -71,6 +72,10 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.hero-text {
+  padding-top: 150px;
 }
 
 .hero-demo {
@@ -207,12 +212,59 @@
   padding: 6px 12px;
 }
 
+.plan-item {
+  border-bottom: 1px solid #f0f2ec;
+}
+
 .plan-row {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 7px 0;
-  border-bottom: 1px solid #f0f2ec;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plan-row:hover .plan-label {
+  color: var(--brand-hover);
+}
+
+.plan-chevron {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.plan-item.open .plan-chevron {
+  transform: rotate(180deg);
+}
+
+.plan-more {
+  margin: 0 0 10px 36px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--brand-softer);
+  font-size: 0.78rem;
+  display: grid;
+  gap: 4px;
+}
+
+.plan-more div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+}
+
+.plan-more dt {
+  color: var(--muted);
+}
+
+.plan-more dd {
+  margin: 0;
+  color: var(--text);
 }
 
 .plan-icon {
@@ -232,11 +284,13 @@
 }
 
 .plan-label {
+  display: block;
   font-weight: 600;
   font-size: 0.84rem;
 }
 
 .plan-detail {
+  display: block;
   font-size: 0.76rem;
   color: var(--muted);
 }
